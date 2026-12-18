@@ -165,6 +165,24 @@ describe("GET /api/routes-f/playback-quality — default rendition (degraded con
   });
 });
 
+describe("GET /api/routes-f/playback-quality — default bandwidth", () => {
+  it("lowers the default bandwidth as the connection degrades", async () => {
+    const bandwidths: number[] = [];
+    for (const connection_type of ["wifi", "4g", "3g", "2g", "slow-2g"]) {
+      const res = await GET(makeGet({ playback_id: "pb-x", connection_type }));
+      const body = await res.json();
+      const rendition = body.options.find(
+        (o: { label: string }) => o.label === body.default
+      );
+      bandwidths.push(rendition.bandwidth_kbps);
+    }
+
+    for (let i = 1; i < bandwidths.length; i++) {
+      expect(bandwidths[i]).toBeLessThan(bandwidths[i - 1]);
+    }
+  });
+});
+
 describe("GET /api/routes-f/playback-quality — default rendition (no hint / unknown)", () => {
   it("no connection_type → default is Auto", async () => {
     const res = await GET(makeGet({ playback_id: "pb-1" }));
