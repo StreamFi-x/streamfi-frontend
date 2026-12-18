@@ -50,6 +50,15 @@ describe("GET /api/routes-f/badge-catalog", () => {
     });
   });
 
+  it("trims surrounding whitespace from creator_id", async () => {
+    const res = await GET(makeReq("%20creator_b%20"));
+    expect(res.status).toBe(200);
+    const body = await res.json();
+
+    expect(body.creator_id).toBe("creator_b");
+    expect(body.badges).toHaveLength(1);
+  });
+
   it("returns an empty array for a creator with no badges defined", async () => {
     const res = await GET(makeReq("creator_c"));
     expect(res.status).toBe(200);
