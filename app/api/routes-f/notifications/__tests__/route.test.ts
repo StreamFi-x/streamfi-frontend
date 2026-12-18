@@ -49,6 +49,11 @@ describe("GET /api/routes-f/notifications — validation", () => {
     expect(body.error).toBe("Validation failed");
   });
 
+  it("returns 400 when limit is not a number", async () => {
+    const res = await GET(makeRequest("?viewer_id=viewer_001&limit=abc"));
+    expect(res.status).toBe(400);
+  });
+
   it("returns 400 when limit exceeds 100", async () => {
     const res = await GET(makeRequest("?viewer_id=viewer_001&limit=101"));
     expect(res.status).toBe(400);
