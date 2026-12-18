@@ -1,4 +1,4 @@
-import { computeInvoiceTotal } from "../route";
+import { computeInvoiceTotal, POST } from "../route";
 
 describe("computeInvoiceTotal", () => {
   it("handles a single line item with no tax or discount", () => {
@@ -128,5 +128,22 @@ describe("computeInvoiceTotal", () => {
     expect(result.taxable).toBeCloseTo(3.87, 2);
     expect(result.tax).toBeCloseTo(0.13, 2);
     expect(result.total).toBeCloseTo(4.0, 2);
+  });
+});
+
+describe("POST /api/routes-f/invoice-total", () => {
+  it("returns 400 for a negative tax_percent", async () => {
+    const res = await POST(
+      new Request("http://localhost/api/routes-f/invoice-total", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          items: [{ description: "Donation", qty: 1, unit_price: 10 }],
+          tax_percent: -5,
+        }),
+      })
+    );
+
+    expect(res.status).toBe(400);
   });
 });
