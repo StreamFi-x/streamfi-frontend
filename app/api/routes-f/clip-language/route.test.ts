@@ -39,6 +39,11 @@ describe("Clip Language Metadata", () => {
       expect(detectLanguage("مرحبا بكم في البث المباشر")).toBe("ar");
     });
 
+    it("should detect Korean and Hindi from their scripts", () => {
+      expect(detectLanguage("안녕하세요, 방송에 오신 것을 환영합니다")).toBe("ko");
+      expect(detectLanguage("नमस्ते, स्ट्रीम में आपका स्वागत है")).toBe("hi");
+    });
+
     it("should default to English for empty or symbol-only text", () => {
       expect(detectLanguage("")).toBe("en");
       expect(detectLanguage("123 !!! ???")).toBe("en");
