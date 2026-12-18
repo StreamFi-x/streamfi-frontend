@@ -75,4 +75,20 @@ describe("/api/routes-f/template-interpolation", () => {
       missing_keys: ["b"],
     });
   });
+
+  it("lists a repeated missing placeholder only once", async () => {
+    const res = await POST(
+      makeReq({
+        template: "#ad by {{sponsor}}. Thanks, {{sponsor}}!",
+        values: {},
+        on_missing: "keep",
+      })
+    );
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({
+      output: "#ad by {{sponsor}}. Thanks, {{sponsor}}!",
+      missing_keys: ["sponsor"],
+    });
+  });
 });

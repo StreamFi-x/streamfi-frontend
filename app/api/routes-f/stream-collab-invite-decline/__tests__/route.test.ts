@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { POST } from "../route";
+import { collabInviteStore } from "../seedData";
 
 function makePost(body: unknown): NextRequest {
   return new NextRequest(
@@ -37,6 +38,18 @@ describe("POST /api/routes-f/stream-collab-invite-decline", () => {
       makePost({ invite_id: "invite_pending_2", creator_id: "creator_a" })
     );
     expect(res.status).toBe(403);
+  });
+
+  it("keeps the invite pending after a non-recipient tries to decline", async () => {
+    const res = await POST(
+      makePost({ invite_id: "invite_pending_2", creator_id: "creator_a" })
+    );
+
+    expect(res.status).toBe(403);
+    expect(collabInviteStore.get("invite_pending_2")).toMatchObject({
+      status: "pending",
+      resolved_at: null,
+    });
   });
 
   it("returns 409 when the invite is already declined", async () => {
