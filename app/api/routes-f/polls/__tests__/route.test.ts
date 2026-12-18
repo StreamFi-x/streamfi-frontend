@@ -106,6 +106,12 @@ describe("Get poll", () => {
     expect(body.ended).toBe(false);
   });
 
+  it("returns 400 when poll_id is missing", async () => {
+    const res = await getPoll(makeRequest("GET"));
+    expect(res.status).toBe(400);
+    expect((await res.json()).error).toBe("Invalid query parameters");
+  });
+
   it("returns 404 for unknown poll", async () => {
     const res = await getPoll(makeRequest("GET", undefined, { poll_id: "nonexistent" }));
     expect(res.status).toBe(404);
