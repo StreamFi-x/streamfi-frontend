@@ -85,6 +85,19 @@ describe("PATCH /api/routes-f/profile-update-social-links", () => {
     expect(body.error).toMatch(/Invalid URL format/i);
   });
 
+  it("returns 400 for a javascript: link without writing it", async () => {
+    verifySessionMock.mockResolvedValueOnce({
+      ok: true,
+      userId: "usr_1",
+      wallet: "GAAA...",
+    });
+
+    const res = await PATCH(makeRequest({ socialLinks: ["javascript:alert(1)"] }));
+
+    expect(res.status).toBe(400);
+    expect(sqlMock).not.toHaveBeenCalled();
+  });
+
   it("returns 200 and updates valid social links successfully", async () => {
     verifySessionMock.mockResolvedValueOnce({
       ok: true,
