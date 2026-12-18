@@ -88,4 +88,28 @@ describe("/api/routes-f/closed-captions", () => {
     expect(data.captions_enabled).toBe(true);
     expect(data.preferred_lang).toBe("fr");
   });
+
+  it("PUT with a non-boolean captions_enabled keeps the saved prefs", async () => {
+    await PUT(
+      makePutReq({
+        viewer_id: "viewer-42",
+        captions_enabled: true,
+        preferred_lang: "es",
+      })
+    );
+
+    const res = await PUT(
+      makePutReq({
+        viewer_id: "viewer-42",
+        captions_enabled: "false",
+        preferred_lang: "fr",
+      })
+    );
+
+    expect(res.status).toBe(400);
+    expect(viewerPrefsStore.get("viewer-42")).toEqual({
+      captions_enabled: true,
+      preferred_lang: "es",
+    });
+  });
 });

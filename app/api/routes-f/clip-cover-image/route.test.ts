@@ -56,6 +56,17 @@ describe("Clip Cover Image", () => {
       expect(data.error).toBe("cover_url must use http or https");
     });
 
+    it("should keep the existing cover when a data: URL is rejected", async () => {
+      await PUT(putReq({ clip_id: "clip-1", cover_url: "https://cdn.example.com/a.png" }));
+
+      const res = await PUT(
+        putReq({ clip_id: "clip-1", cover_url: "data:image/png;base64,AAAA" })
+      );
+
+      expect(res.status).toBe(400);
+      expect(CLIP_COVERS["clip-1"]).toBe("https://cdn.example.com/a.png");
+    });
+
     it("should return 400 when clip_id or cover_url is missing", async () => {
       const noClip = await PUT(putReq({ cover_url: "https://cdn.example.com/a.png" }));
       expect(noClip.status).toBe(400);

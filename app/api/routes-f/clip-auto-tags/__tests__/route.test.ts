@@ -81,6 +81,11 @@ describe("POST /api/routes-f/clip-auto-tags", () => {
     expect(res.status).toBe(400);
   });
 
+  it("returns 400 when title is only whitespace", async () => {
+    const res = await POST(makePostReq({ title: "   \n\t " }));
+    expect(res.status).toBe(400);
+  });
+
   it("returns 400 when description is not a string", async () => {
     const res = await POST(makePostReq({ title: "test", description: 123 }));
     expect(res.status).toBe(400);
