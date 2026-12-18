@@ -70,6 +70,21 @@ describe("Poll creation", () => {
     expect(res.status).toBe(400);
   });
 
+  it("rejects a non-positive duration without creating a poll", async () => {
+    for (const duration_seconds of [0, -60]) {
+      const res = await createPoll(
+        makeRequest("POST", {
+          stream_id: "stream-1",
+          question: "Best track?",
+          options: ["Track A", "Track B"],
+          duration_seconds,
+        })
+      );
+      expect(res.status).toBe(400);
+    }
+    expect(getStore().size).toBe(0);
+  });
+
   it("rejects missing required fields", async () => {
     const res = await createPoll(
       makeRequest("POST", { stream_id: "stream-1" })
