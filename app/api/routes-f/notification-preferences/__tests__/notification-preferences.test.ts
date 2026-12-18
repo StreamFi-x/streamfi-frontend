@@ -55,6 +55,18 @@ describe("/api/routes-f/notification-preferences", () => {
     expect(mockGetPreferences).not.toHaveBeenCalled();
   });
 
+  it("requires an authenticated session for writes", async () => {
+    mockVerifySession.mockResolvedValue({
+      ok: false,
+      response: NextResponse.json({ error: "Unauthorized" }, { status: 401 }),
+    });
+
+    const response = await PUT(makePut({ notify_live: true }));
+
+    expect(response.status).toBe(401);
+    expect(mockUpdatePreferences).not.toHaveBeenCalled();
+  });
+
   it("scopes reads to the authenticated user and rejects caller-selected IDs", async () => {
     const response = await GET(makeGet(`${BASE_URL}?user_id=${OTHER_USER_ID}`));
 

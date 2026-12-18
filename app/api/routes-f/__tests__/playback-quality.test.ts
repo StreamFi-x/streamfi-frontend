@@ -202,3 +202,39 @@ describe("GET /api/routes-f/playback-quality — default label is always in opti
     expect(labels).toContain(def);
   });
 });
+
+// ---------------------------------------------------------------------------
+// Bandwidth estimates
+// ---------------------------------------------------------------------------
+
+describe("GET /api/routes-f/playback-quality — bandwidth estimates", () => {
+  it("lists fixed renditions from highest to lowest bandwidth", async () => {
+    const res = await GET(makeGet({ playback_id: "pb-abc123" }));
+    const { options } = await res.json();
+    const bandwidths: number[] = options
+      .filter((o: { label: string }) => o.label !== "Auto")
+      .map((o: { bandwidth_kbps: number }) => o.bandwidth_kbps);
+
+    for (let i = 1; i < bandwidths.length; i++) {
+      expect(bandwidths[i]).toBeLessThan(bandwidths[i - 1]);
+    }
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Rendition presets
+// ---------------------------------------------------------------------------
+
+describe("GET /api/routes-f/playback-quality — rendition presets", () => {
+  it("labels each fixed preset after its frame height", async () => {
+    const res = await GET(makeGet({ playback_id: "pb-abc123" }));
+    const { options } = await res.json();
+    const fixed = options.filter((o: { label: string }) => o.label !== "Auto");
+
+    expect(fixed.length).toBeGreaterThan(0);
+    for (const { label, resolution } of fixed) {
+      expect(resolution).toMatch(/^\d+x\d+$/);
+      expect(label).toBe(`${resolution.split("x")[1]}p`);
+    }
+  });
+});
