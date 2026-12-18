@@ -85,6 +85,19 @@ describe("PATCH /api/routes-f/profile-update-social-links", () => {
     expect(body.error).toMatch(/Invalid URL format/i);
   });
 
+  it("returns 400 for a javascript: link without writing it", async () => {
+    verifySessionMock.mockResolvedValueOnce({
+      ok: true,
+      userId: "usr_1",
+      wallet: "GAAA...",
+    });
+
+    const res = await PATCH(makeRequest({ socialLinks: ["javascript:alert(1)"] }));
+
+    expect(res.status).toBe(400);
+    expect(sqlMock).not.toHaveBeenCalled();
+  });
+
   it("returns 200 and updates valid social links successfully", async () => {
     verifySessionMock.mockResolvedValueOnce({
       ok: true,
@@ -106,5 +119,21 @@ describe("PATCH /api/routes-f/profile-update-social-links", () => {
     expect(body.success).toBe(true);
     expect(body.socialLinks).toHaveLength(2);
     expect(body.socialLinks[0].url).toBe("https://github.com/user");
+  });
+
+  it("returns 404 when the update matches no user", async () => {
+    verifySessionMock.mockResolvedValueOnce({
+      ok: true,
+      userId: "usr_gone",
+      wallet: "GAAA...",
+    });
+    sqlMock.mockResolvedValueOnce({ rows: [], rowCount: 0 });
+
+    const res = await PATCH(
+      makeRequest({ socialLinks: ["https://shop.example.com"] })
+    );
+
+    expect(res.status).toBe(404);
+    expect((await res.json()).error).toBe("User not found");
   });
 });

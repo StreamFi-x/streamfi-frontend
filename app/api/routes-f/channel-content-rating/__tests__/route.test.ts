@@ -74,6 +74,12 @@ describe("PUT /channel-content-rating", () => {
     expect(res.status).toBe(400);
   });
 
+  it("keeps the current rating when an update is rejected", async () => {
+    const res = await PUT(makePut({ creator_id: "creator-mature", rating: "none" }));
+    expect(res.status).toBe(400);
+    expect(getRating("creator-mature")).toBe("mature");
+  });
+
   it("returns 400 when creator_id missing", async () => {
     const res = await PUT(makePut({ rating: "teen" }));
     expect(res.status).toBe(400);
