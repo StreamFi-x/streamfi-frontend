@@ -68,6 +68,27 @@ describe("POST /api/routes-f/stream-collab-invite-create", () => {
     expect(payload?.purpose).toBe("collab_invite");
   });
 
+  it("signs an invite link that expires in seven days", async () => {
+    const before = Math.floor(Date.now() / 1000);
+    const res = await POST(
+      makePost({
+        from_creator_id: "creator_a",
+        to_creator_id: "creator_b",
+        stream_id: "stream_1",
+      })
+    );
+    const after = Math.floor(Date.now() / 1000);
+    const { invite_link } = await res.json();
+    const token = new URL(invite_link, "http://localhost").searchParams.get(
+      "token"
+    )!;
+    const payload = verifyToken<{ exp: number }>(token, "test-secret");
+
+    const sevenDays = 7 * 24 * 60 * 60;
+    expect(payload?.exp).toBeGreaterThanOrEqual(before + sevenDays);
+    expect(payload?.exp).toBeLessThanOrEqual(after + sevenDays);
+  });
+
   it("returns 400 when from_creator_id is missing", async () => {
     const res = await POST(
       makePost({ to_creator_id: "creator_b", stream_id: "stream_1" })
