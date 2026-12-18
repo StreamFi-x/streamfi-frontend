@@ -103,4 +103,18 @@ describe("POST /api/routes-f/cron-recompute-trending", () => {
     const res = await POST(req({ authorization: "Bearer test-cron-secret" }));
     expect(res.status).toBe(500);
   });
+
+  it("keeps the last good ranking snapshot when a recompute fails", async () => {
+    await POST(req({ authorization: "Bearer test-cron-secret" }));
+    const lastGood = getRankingTable();
+    expect(lastGood).toHaveLength(4);
+
+    (store.getSourceStreams as jest.Mock).mockImplementationOnce(() => {
+      throw new Error("source unavailable");
+    });
+    const res = await POST(req({ authorization: "Bearer test-cron-secret" }));
+
+    expect(res.status).toBe(500);
+    expect(getRankingTable()).toBe(lastGood);
+  });
 });
