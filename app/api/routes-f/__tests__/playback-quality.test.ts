@@ -220,3 +220,21 @@ describe("GET /api/routes-f/playback-quality — bandwidth estimates", () => {
     }
   });
 });
+
+// ---------------------------------------------------------------------------
+// Rendition presets
+// ---------------------------------------------------------------------------
+
+describe("GET /api/routes-f/playback-quality — rendition presets", () => {
+  it("labels each fixed preset after its frame height", async () => {
+    const res = await GET(makeGet({ playback_id: "pb-abc123" }));
+    const { options } = await res.json();
+    const fixed = options.filter((o: { label: string }) => o.label !== "Auto");
+
+    expect(fixed.length).toBeGreaterThan(0);
+    for (const { label, resolution } of fixed) {
+      expect(resolution).toMatch(/^\d+x\d+$/);
+      expect(label).toBe(`${resolution.split("x")[1]}p`);
+    }
+  });
+});
