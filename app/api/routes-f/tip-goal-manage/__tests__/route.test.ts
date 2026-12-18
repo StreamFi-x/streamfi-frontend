@@ -67,6 +67,16 @@ describe("Tip Goal Manage", () => {
     expect(data.title).toBe("Upgraded goal");
   });
 
+  it("400 PATCH with a zero target keeps the existing goal", async () => {
+    await POST(makeReq("POST", BASE, { creator_id: "c1", goal_usdc: 50 }));
+
+    const res = await PATCH(makeReq("PATCH", BASE, { creator_id: "c1", goal_usdc: 0 }));
+    expect(res.status).toBe(400);
+
+    const after = await PATCH(makeReq("PATCH", BASE, { creator_id: "c1", title: "Check" }));
+    expect((await after.json()).goal_usdc).toBe(50);
+  });
+
   it("404 PATCH on non-existent goal", async () => {
     const res = await PATCH(makeReq("PATCH", BASE, { creator_id: "nobody", goal_usdc: 10 }));
     expect(res.status).toBe(404);
