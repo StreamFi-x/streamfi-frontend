@@ -77,6 +77,20 @@ describe("GET /api/routes-f/tip-goal", () => {
     expect(goal).toBeNull();
   });
 
+  it("reports zero progress for a goal with no tips yet", async () => {
+    goals.set("creator-new", { creator_id: "creator-new", goal_usdc: 100 });
+    const res = await GET(makeGet("creator-new"));
+    const { goal } = await res.json();
+    expect(goal).toEqual({
+      goal_usdc: 100,
+      current_usdc: 0,
+      percent: 0,
+      contributors: 0,
+    });
+    // cleanup
+    goals.delete("creator-new");
+  });
+
   it("returns null when goal has expired", async () => {
     goals.set("creator-expired", {
       creator_id: "creator-expired",
