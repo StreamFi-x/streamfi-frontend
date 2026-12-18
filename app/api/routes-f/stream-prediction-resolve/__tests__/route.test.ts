@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { POST } from "../route";
 import { balanceStorage } from "../../channel-points/_lib/mock-storage";
-import { resetSeedData } from "../seedData";
+import { predictionStore, resetSeedData } from "../seedData";
 import type { Payout } from "../types";
 
 function makePost(body: unknown): NextRequest {
@@ -156,6 +156,30 @@ describe("POST /api/routes-f/stream-prediction-resolve", () => {
       })
     );
     expect(res.status).toBe(409);
+  });
+
+  it("keeps the recorded result and balances on a conflicting re-resolve", async () => {
+    const resolve = (winningOutcome: string) =>
+      POST(
+        makePost({
+          prediction_id: "prediction_locked_1",
+          moderator_id: "mod_1",
+          winningOutcome,
+        })
+      );
+    const balances = () =>
+      ["viewer_1", "viewer_2", "viewer_3"].map(
+        (viewer) => balanceStorage.getOrCreate(viewer, "creator_a").balance
+      );
+
+    expect((await resolve("Yes")).status).toBe(200);
+    const settled = balances();
+
+    expect((await resolve("No")).status).toBe(409);
+    expect(balances()).toEqual(settled);
+    expect(
+      predictionStore.get("prediction_locked_1")?.winning_outcome
+    ).toBe("Yes");
   });
 
   it("returns 400 when winningOutcome is not one of the prediction's outcomes", async () => {

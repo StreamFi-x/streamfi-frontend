@@ -137,6 +137,35 @@ describe("POST /api/routes-f/chat-commands/toggle", () => {
     expect(body.command.enabled).toBe(true);
   });
 
+  it("blocks execution once a command is disabled", async () => {
+    commandStore["creator_test"] = [
+      {
+        id: "cmd_off",
+        trigger: "!gif",
+        response_template: "Here is a gif",
+        cooldown_seconds: 5,
+        enabled: true,
+      },
+    ];
+
+    const toggleRes = await togglePost(
+      makePost("http://localhost/api/routes-f/chat-commands/toggle", {
+        creator_id: "creator_test",
+        command_id: "cmd_off",
+        enabled: false,
+      })
+    );
+    expect(toggleRes.status).toBe(200);
+
+    const res = await executePost(
+      makePost("http://localhost/api/routes-f/chat-commands/execute", {
+        creator_id: "creator_test",
+        trigger: "!gif",
+      })
+    );
+    expect(res.status).toBe(403);
+  });
+
   it("returns 404 for unknown command_id", async () => {
     const res = await togglePost(
       makePost("http://localhost/api/routes-f/chat-commands/toggle", {
