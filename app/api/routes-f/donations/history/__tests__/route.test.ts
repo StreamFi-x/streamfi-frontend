@@ -67,6 +67,16 @@ describe("GET /api/routes-f/donations/history", () => {
     expect(json.pagination.hasMore).toBe(false);
   });
 
+  it("scopes records to the session user, ignoring a caller-supplied id", async () => {
+    sqlQuery.mockResolvedValue({ rows: [] });
+    const res = await GET(req("?direction=received&user_id=user-2"));
+    expect(res.status).toBe(200);
+
+    const [query, params] = sqlQuery.mock.calls[0];
+    expect(query).toContain("t.recipient_id = $1");
+    expect(params).toEqual(["user-1", 21]);
+  });
+
   it("sets hasMore + nextCursor when an extra row is returned", async () => {
     const rows = Array.from({ length: 3 }, (_, k) => ({ ...row, id: `t${k}` }));
     sqlQuery.mockResolvedValue({ rows });
