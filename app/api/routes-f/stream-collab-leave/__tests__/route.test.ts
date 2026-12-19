@@ -3,6 +3,7 @@
  */
 import { NextRequest } from "next/server";
 import { POST } from "../route";
+import { collabSessionStore } from "../seedData";
 
 function makePost(body: unknown): NextRequest {
   return new NextRequest("http://localhost/api/routes-f/stream-collab-leave", {
@@ -71,6 +72,22 @@ describe("POST /api/routes-f/stream-collab-leave", () => {
       })
     );
     expect(res.status).toBe(403);
+  });
+
+  it("leaves the roster unchanged when a non-participant tries to leave", async () => {
+    const before = collabSessionStore.get("collab_for_outsider_check");
+
+    const res = await POST(
+      makePost({
+        collab_session_id: "collab_for_outsider_check",
+        creator_id: "creator_outsider",
+      })
+    );
+
+    expect(res.status).toBe(403);
+    expect(collabSessionStore.get("collab_for_outsider_check")).toEqual(before);
+    expect(before?.status).toBe("active");
+    expect(before?.participants).toHaveLength(1);
   });
 
   it("returns 404 for an unknown collab_session_id", async () => {
