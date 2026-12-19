@@ -30,15 +30,21 @@ describe("notification-priority-override", () => {
   it("sets an override and keeps earlier ones", async () => {
     await PUT(put({ category: "payment", priority: "high" }));
     const res = await PUT(put({ category: "system", priority: "low" }));
-    expect(await res.json()).toEqual({ overrides: { payment: "high", system: "low" } });
+    expect(await res.json()).toEqual({
+      overrides: { payment: "high", system: "low" },
+    });
   });
 
   it("rejects an unknown category", async () => {
-    expect((await PUT(put({ category: "spam", priority: "high" }))).status).toBe(400);
+    expect(
+      (await PUT(put({ category: "spam", priority: "high" }))).status
+    ).toBe(400);
   });
 
   it("rejects an unknown priority", async () => {
-    expect((await PUT(put({ category: "mention", priority: "urgent" }))).status).toBe(400);
+    expect(
+      (await PUT(put({ category: "mention", priority: "urgent" }))).status
+    ).toBe(400);
   });
 
   it("returns 401 without a session", async () => {

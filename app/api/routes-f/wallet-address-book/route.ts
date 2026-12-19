@@ -19,10 +19,17 @@ export const dynamic = "force-dynamic";
 const STELLAR_PUBLIC_KEY = /^G[A-Z2-7]{55}$/;
 
 const bodySchema = z.object({
-  label: z.string().trim().min(1, "label is required").max(40, "label must be at most 40 characters"),
+  label: z
+    .string()
+    .trim()
+    .min(1, "label is required")
+    .max(40, "label must be at most 40 characters"),
   address: z
     .string()
-    .regex(STELLAR_PUBLIC_KEY, "address must be a Stellar public key starting with G"),
+    .regex(
+      STELLAR_PUBLIC_KEY,
+      "address must be a Stellar public key starting with G"
+    ),
 });
 
 export async function GET(req: NextRequest) {
@@ -39,17 +46,26 @@ export async function POST(req: NextRequest) {
   if (parsed instanceof NextResponse) return parsed;
 
   const existing = listEntries(session.userId);
-  if (existing.some((e) => e.address === parsed.data.address)) {
-    return NextResponse.json({ error: "This address is already saved" }, { status: 409 });
+  if (existing.some(e => e.address === parsed.data.address)) {
+    return NextResponse.json(
+      { error: "This address is already saved" },
+      { status: 409 }
+    );
   }
   if (existing.length >= MAX_ENTRIES_PER_USER) {
     return NextResponse.json(
-      { error: `The address book holds at most ${MAX_ENTRIES_PER_USER} entries` },
-      { status: 409 },
+      {
+        error: `The address book holds at most ${MAX_ENTRIES_PER_USER} entries`,
+      },
+      { status: 409 }
     );
   }
 
-  const entry = { entryId: randomUUID(), label: parsed.data.label, address: parsed.data.address };
+  const entry = {
+    entryId: randomUUID(),
+    label: parsed.data.label,
+    address: parsed.data.address,
+  };
   addEntry(session.userId, entry);
   return NextResponse.json(entry, { status: 201 });
 }

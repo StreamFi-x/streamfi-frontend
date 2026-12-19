@@ -12,14 +12,25 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { verifySession } from "@/lib/auth/verify-session";
 import { validateBody } from "@/app/api/routes-f/_lib/validate";
-import { MAX_REMINDERS_PER_USER, addReminder, listReminders, type CalendarReminder } from "./store";
+import {
+  MAX_REMINDERS_PER_USER,
+  addReminder,
+  listReminders,
+  type CalendarReminder,
+} from "./store";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const bodySchema = z.object({
-  title: z.string().trim().min(1, "title is required").max(120, "title must be at most 120 characters"),
-  publish_at: z.string().datetime({ message: "publish_at must be an ISO 8601 date-time" }),
+  title: z
+    .string()
+    .trim()
+    .min(1, "title is required")
+    .max(120, "title must be at most 120 characters"),
+  publish_at: z
+    .string()
+    .datetime({ message: "publish_at must be an ISO 8601 date-time" }),
   remind_minutes_before: z
     .number()
     .int("remind_minutes_before must be an integer")
@@ -34,14 +45,18 @@ function present(r: CalendarReminder) {
     title: r.title,
     publish_at: new Date(r.publishAt).toISOString(),
     remind_minutes_before: r.remindMinutesBefore,
-    remind_at: new Date(r.publishAt - r.remindMinutesBefore * 60_000).toISOString(),
+    remind_at: new Date(
+      r.publishAt - r.remindMinutesBefore * 60_000
+    ).toISOString(),
   };
 }
 
 export async function GET(req: NextRequest) {
   const session = await verifySession(req);
   if (!session.ok) return session.response;
-  return NextResponse.json({ reminders: listReminders(session.userId).map(present) });
+  return NextResponse.json({
+    reminders: listReminders(session.userId).map(present),
+  });
 }
 
 export async function POST(req: NextRequest) {
@@ -53,12 +68,15 @@ export async function POST(req: NextRequest) {
 
   const publishAt = Date.parse(parsed.data.publish_at);
   if (publishAt <= Date.now()) {
-    return NextResponse.json({ error: "publish_at must be in the future" }, { status: 400 });
+    return NextResponse.json(
+      { error: "publish_at must be in the future" },
+      { status: 400 }
+    );
   }
   if (listReminders(session.userId).length >= MAX_REMINDERS_PER_USER) {
     return NextResponse.json(
       { error: `You can have at most ${MAX_REMINDERS_PER_USER} reminders` },
-      { status: 409 },
+      { status: 409 }
     );
   }
 

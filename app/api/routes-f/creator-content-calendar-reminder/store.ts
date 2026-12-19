@@ -12,7 +12,7 @@ const reminders = new Map<string, CalendarReminder>();
 
 export function listReminders(userId: string): CalendarReminder[] {
   return [...reminders.values()]
-    .filter((r) => r.userId === userId)
+    .filter(r => r.userId === userId)
     .sort((a, b) => a.publishAt - b.publishAt);
 }
 

@@ -25,29 +25,45 @@ beforeEach(() => {
 describe("creator-content-calendar-reminder", () => {
   it("creates a reminder with the default lead time of 60 minutes", async () => {
     const publishAt = new Date(Date.now() + 24 * HOUR).toISOString();
-    const res = await POST(post({ title: "Launch stream", publish_at: publishAt }));
+    const res = await POST(
+      post({ title: "Launch stream", publish_at: publishAt })
+    );
     expect(res.status).toBe(201);
     const body = await res.json();
     expect(body.remind_minutes_before).toBe(60);
-    expect(Date.parse(body.remind_at)).toBe(Date.parse(publishAt) - 60 * 60_000);
+    expect(Date.parse(body.remind_at)).toBe(
+      Date.parse(publishAt) - 60 * 60_000
+    );
   });
 
   it("rejects a publish time in the past", async () => {
     const past = new Date(Date.now() - HOUR).toISOString();
-    expect((await POST(post({ title: "Old", publish_at: past }))).status).toBe(400);
+    expect((await POST(post({ title: "Old", publish_at: past }))).status).toBe(
+      400
+    );
   });
 
   it("rejects a lead time outside 5 to 1440 minutes", async () => {
     const future = new Date(Date.now() + 24 * HOUR).toISOString();
-    expect((await POST(post({ title: "x", publish_at: future, remind_minutes_before: 1 }))).status).toBe(400);
+    expect(
+      (
+        await POST(
+          post({ title: "x", publish_at: future, remind_minutes_before: 1 })
+        )
+      ).status
+    ).toBe(400);
   });
 
   it("returns 409 once the creator has 100 reminders", async () => {
     const future = new Date(Date.now() + 24 * HOUR).toISOString();
     for (let i = 0; i < MAX_REMINDERS_PER_USER; i++) {
-      expect((await POST(post({ title: `r${i}`, publish_at: future }))).status).toBe(201);
+      expect(
+        (await POST(post({ title: `r${i}`, publish_at: future }))).status
+      ).toBe(201);
     }
-    expect((await POST(post({ title: "extra", publish_at: future }))).status).toBe(409);
+    expect(
+      (await POST(post({ title: "extra", publish_at: future }))).status
+    ).toBe(409);
   });
 
   it("returns 401 without a session", async () => {

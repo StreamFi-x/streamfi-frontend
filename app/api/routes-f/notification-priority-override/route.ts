@@ -9,7 +9,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { verifySession } from "@/lib/auth/verify-session";
 import { validateBody } from "@/app/api/routes-f/_lib/validate";
-import { NOTIFICATION_CATEGORIES, PRIORITIES, listOverrides, setOverride } from "./store";
+import {
+  NOTIFICATION_CATEGORIES,
+  PRIORITIES,
+  listOverrides,
+  setOverride,
+} from "./store";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -18,7 +23,9 @@ const bodySchema = z.object({
   category: z.enum(NOTIFICATION_CATEGORIES, {
     message: `category must be one of ${NOTIFICATION_CATEGORIES.join(", ")}`,
   }),
-  priority: z.enum(PRIORITIES, { message: `priority must be one of ${PRIORITIES.join(", ")}` }),
+  priority: z.enum(PRIORITIES, {
+    message: `priority must be one of ${PRIORITIES.join(", ")}`,
+  }),
 });
 
 export async function GET(req: NextRequest) {

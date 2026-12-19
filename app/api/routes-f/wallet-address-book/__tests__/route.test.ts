@@ -33,17 +33,25 @@ describe("wallet-address-book", () => {
   });
 
   it("rejects a value that is not a Stellar public key", async () => {
-    expect((await POST(post({ label: "x", address: "0xabc" }))).status).toBe(400);
-    expect((await POST(post({ label: "x", address: ADDR_A.slice(1) + "S" }))).status).toBe(400);
+    expect((await POST(post({ label: "x", address: "0xabc" }))).status).toBe(
+      400
+    );
+    expect(
+      (await POST(post({ label: "x", address: ADDR_A.slice(1) + "S" }))).status
+    ).toBe(400);
   });
 
   it("rejects a duplicate address", async () => {
     await POST(post({ label: "One", address: ADDR_A }));
-    expect((await POST(post({ label: "Two", address: ADDR_A }))).status).toBe(409);
+    expect((await POST(post({ label: "Two", address: ADDR_A }))).status).toBe(
+      409
+    );
   });
 
   it("rejects an empty label", async () => {
-    expect((await POST(post({ label: "   ", address: ADDR_B }))).status).toBe(400);
+    expect((await POST(post({ label: "   ", address: ADDR_B }))).status).toBe(
+      400
+    );
   });
 
   it("returns 401 without a session", async () => {
@@ -51,6 +59,8 @@ describe("wallet-address-book", () => {
       ok: false,
       response: NextResponse.json({ error: "Unauthorized" }, { status: 401 }),
     });
-    expect((await POST(post({ label: "x", address: ADDR_B }))).status).toBe(401);
+    expect((await POST(post({ label: "x", address: ADDR_B }))).status).toBe(
+      401
+    );
   });
 });
