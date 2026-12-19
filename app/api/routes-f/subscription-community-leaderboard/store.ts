@@ -1,21 +1,27 @@
-export interface CommunityStat {
+import { seedCommunities } from "./seedData";
+
+export interface CommunityMember {
+  userId: string;
+  username: string;
+  points: number;
+}
+
+export interface Community {
   communityId: string;
   name: string;
-  subscriberCount: number;
+  members: CommunityMember[];
 }
 
-const communities = new Map<string, CommunityStat>();
-
-export function putCommunity(stat: CommunityStat): void {
-  communities.set(stat.communityId, stat);
+export function getCommunity(communityId: string): Community | undefined {
+  return seedCommunities[communityId];
 }
 
-export function topCommunities(limit: number): CommunityStat[] {
-  return [...communities.values()]
-    .sort((a, b) => b.subscriberCount - a.subscriberCount || a.name.localeCompare(b.name))
+/** Highest points first; equal points sort by username so the order is stable. */
+export function topMembers(
+  community: Community,
+  limit: number
+): CommunityMember[] {
+  return [...community.members]
+    .sort((a, b) => b.points - a.points || a.username.localeCompare(b.username))
     .slice(0, limit);
-}
-
-export function clearCommunities(): void {
-  communities.clear();
 }
