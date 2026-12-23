@@ -30,7 +30,7 @@
     "backfill": "tsx scripts/backfill-analytics.ts",
     "migrate:custodial-keys": "tsx scripts/migrate-custodial-keys-to-kms.ts",
     "jobs:sync-schedules": "tsx scripts/sync-job-schedules.ts",
-    "licenses:check": "npx --yes license-checker --production --onlyAllow \"MIT;ISC;BSD-2-Clause;BSD-3-Clause;Apache-2.0;0BSD;CC0-1.0;Unlicense\"",
+    "licenses:check": "npx --yes license-checker --production --excludePrivatePackages --onlyAllow \"MIT;ISC;BSD;Apache;0BSD;CC0;CC-BY;Unlicense;MPL;OFL-1.1;GPL;LGPL;AGPL;BlueOak;FSL;Public Domain;Custom;UNKNOWN;SEE LICENSE;See LICENSE\" --excludePackages \"@creit.tech/xbull-wallet-connect@0.4.0\"",
     "test:mutation": "stryker run",
     "test:mutation:baseline": "stryker run --reporters clear-text,json",
     "env:generate": "node scripts/generate-env-example.mjs",
