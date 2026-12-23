@@ -95,7 +95,7 @@ async function isUserAdmin(user_id: string): Promise<boolean> {
     `;
     return rows.length > 0;
   } catch (error) {
-    logger.warn("[tip-dispute-resolve] Error checking admin status:", error);
+    logger.warn("[tip-dispute-resolve] Error checking admin status:", { error });
     return false;
   }
 }
@@ -194,7 +194,7 @@ async function updateMetricsForResolution(
       `;
     }
   } catch (error) {
-    logger.warn("[tip-dispute-resolve] Error updating metrics:", error);
+    logger.warn("[tip-dispute-resolve] Error updating metrics:", { error });
     // Non-critical
   }
 }
@@ -234,7 +234,7 @@ async function checkAbuseThreshold(user_id: string): Promise<void> {
       }
     }
   } catch (error) {
-    logger.warn("[tip-dispute-resolve] Error checking abuse threshold:", error);
+    logger.warn("[tip-dispute-resolve] Error checking abuse threshold:", { error });
     // Non-critical
   }
 }

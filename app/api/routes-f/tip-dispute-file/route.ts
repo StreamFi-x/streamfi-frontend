@@ -92,7 +92,7 @@ async function isRateLimited(user_id: string): Promise<boolean> {
     `;
     return rows[0]?.is_limited || false;
   } catch (error) {
-    logger.warn("[tip-dispute-file] Error checking rate limit:", error);
+    logger.warn("[tip-dispute-file] Error checking rate limit:", { error });
     // Fail open - don't block user if check fails
     return false;
   }
@@ -111,7 +111,7 @@ async function hasAbusePattern(
     `;
     return rows[0]?.has_pattern || false;
   } catch (error) {
-    logger.warn("[tip-dispute-file] Error checking abuse pattern:", error);
+    logger.warn("[tip-dispute-file] Error checking abuse pattern:", { error });
     return false;
   }
 }
@@ -130,7 +130,7 @@ async function disputeAlreadyExists(tx_hash: string): Promise<boolean> {
     `;
     return rows.length > 0;
   } catch (error) {
-    logger.warn("[tip-dispute-file] Error checking for duplicate dispute:", error);
+    logger.warn("[tip-dispute-file] Error checking for duplicate dispute:", { error });
     return false;
   }
 }
@@ -224,7 +224,7 @@ async function updateDisputeMetrics(user_id: string): Promise<void> {
         updated_at = NOW()
     `;
   } catch (error) {
-    logger.warn("[tip-dispute-file] Error updating metrics:", error);
+    logger.warn("[tip-dispute-file] Error updating metrics:", { error });
     // Non-critical
   }
 }

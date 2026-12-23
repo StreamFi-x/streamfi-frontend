@@ -8,17 +8,15 @@ import {
   Transaction,
   Horizon,
   StrKey,
-  Server as StellarServer,
 } from "@stellar/stellar-sdk";
 import { logger } from "@/lib/tracing/logger";
 import { getTraceHeaders } from "@/lib/tracing/trace-context";
 import { calculateSpendableBalance } from "./reserve";
-import { assertMainnetAllowedForTransaction } from "./network-guard";
-import { getStellarNetwork } from "./config";
 import {
   assertMainnetAllowedForTransaction,
   MainnetBlockedError,
 } from "./network-guard";
+import { getStellarNetwork } from "./config";
 export {
   pollTransactionConfirmation,
   type TransactionConfirmationStatus,
@@ -123,6 +121,8 @@ export async function hasTrustline(
     // Check if the account has a trustline to the asset
     return account.balances.some(
       balance =>
+        "asset_code" in balance &&
+        "asset_issuer" in balance &&
         balance.asset_code === asset.code &&
         balance.asset_issuer === asset.issuer
     );
@@ -154,8 +154,12 @@ export async function findPathPaymentPath(
       .call();
 
     if (paths.records && paths.records.length > 0) {
-      // Return the first (best) path
-      return paths.records[0].path || [];
+      // Return the first (best) path as SDK Asset instances
+      return paths.records[0].path.map(entry =>
+        entry.asset_type === "native"
+          ? Asset.native()
+          : new Asset(entry.asset_code, entry.asset_issuer)
+      );
     }
 
     return null;

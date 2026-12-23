@@ -130,6 +130,9 @@ export async function POST(request: NextRequest) {
     });
   } catch (error) {
     console.error("[auth-email-change-rollback POST]", error);
-    return createSanitizedErrorResponse(error, "Failed to process email rollback");
+    return createSanitizedErrorResponse(error, {
+      context: "auth-email-change-rollback POST",
+      publicMessage: "Failed to process email rollback",
+    });
   }
 }

@@ -82,7 +82,7 @@ function ledgerUnavailable(error: unknown): NextResponse {
   );
 }
 
-async function handler(request: NextRequest) {
+async function handler(request: NextRequest): Promise<NextResponse> {
   logger.info("Tip total refresh requested", {
     endpoint: "POST /api/tips/refresh-total",
   });
@@ -131,7 +131,14 @@ async function handler(request: NextRequest) {
     if (user.id !== session.userId) {
       const authorization = await authorizeAdmin(request, "tips/refresh-total");
       if (!authorization.ok) {
-        return authorization.response;
+        const authResponse = authorization.response;
+        return authResponse instanceof NextResponse
+          ? authResponse
+          : new NextResponse(authResponse.body, {
+              status: authResponse.status,
+              statusText: authResponse.statusText,
+              headers: authResponse.headers,
+            });
       }
     }
 

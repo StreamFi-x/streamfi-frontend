@@ -70,8 +70,8 @@ export async function POST(request: NextRequest) {
             ${event.sessionId},
             ${event.eventType},
             ${JSON.stringify(event.data)},
-            ${new Date(event.timestamp)},
-            ${receivedAt}
+            ${new Date(event.timestamp).toISOString()},
+            ${receivedAt.toISOString()}
           )
           ON CONFLICT (event_id) DO NOTHING
         `;
@@ -168,8 +168,8 @@ async function processSessionMetrics(batch: TelemetryBatch) {
         ${rebufferRatio},
         ${errorEvents.length},
         ${sessionDurationSeconds},
-        ${new Date(events[0]?.timestamp || Date.now())},
-        ${new Date(sessionEndEvent?.timestamp || Date.now())}
+        ${new Date(events[0]?.timestamp || Date.now()).toISOString()},
+        ${new Date(sessionEndEvent?.timestamp || Date.now()).toISOString()}
       )
       ON CONFLICT (session_id) DO UPDATE SET
         startup_time_ms = EXCLUDED.startup_time_ms,

@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 import useSWR from "swr";
 import { useRealtimeChannel } from "./useRealtime";
+import type { RealtimeMessage } from "@/lib/realtime/pubsub";
 
 export interface StreamData {
   streamKey: string;
@@ -61,7 +62,7 @@ export function useStreamData(
   useRealtimeChannel(
     realtimeChannel,
     useCallback(
-      (msg) => {
+      (msg: RealtimeMessage) => {
         if (msg.event === "presence:update" && typeof msg.data?.currentViewers === "number") {
           mutate(
             (curr) =>

@@ -3,6 +3,7 @@ import { writeNotification } from "@/lib/notifications";
 import { shouldSendInAppNotification } from "@/lib/notifications/preferences";
 import { defineJob } from "../definition";
 import { PermanentJobError } from "../errors";
+import type { JobOutcome } from "../scheduled-job";
 
 const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -61,7 +62,7 @@ export function createLiveFanoutJob(deps: LiveFanoutDeps = {}) {
         streamSessionId: streamSessionId as string | null,
       };
     },
-    run: async ({ payload, dispatch }) => {
+    run: async ({ payload, dispatch }): Promise<JobOutcome> => {
       const executor = deps.executor ?? defaultExecutor;
       const _writeNotification = deps.writeNotification ?? writeNotification;
       const _shouldSend =
@@ -151,6 +152,8 @@ export function createLiveFanoutJob(deps: LiveFanoutDeps = {}) {
       // dedupes on (recipient, dedupKey) for this go-live (#1138). This closes
       // the window between writing a batch's notifications and advancing the
       // cursor below, so a crash there cannot double-notify anyone.
+      // The notifications.idempotency_key unique index is global, so the
+      // recipient id must be part of the key.
       const dedupKey = `live-fanout:${payload.creatorId}:${new Date().toISOString().slice(0, 10)}`;
       let batchNotified = 0;
       for (const row of rows) {
@@ -162,7 +165,7 @@ export function createLiveFanoutJob(deps: LiveFanoutDeps = {}) {
             `${username} is live!`,
             `${username} just started streaming`,
             undefined,
-            dedupKey
+            { idempotencyKey: `${dedupKey}:${row.follower_id}` }
           );
           batchNotified++;
         }

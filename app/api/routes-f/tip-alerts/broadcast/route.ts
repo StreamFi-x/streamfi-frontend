@@ -27,7 +27,7 @@ import { validateBody } from "@/app/api/routes-f/_lib/validate";
 import { tipAlertQueues } from "../stream/route";
 
 // Reference to active connections (imported at runtime)
-let activeConnections: Map<string, Set<ReadableStreamDefaultController>>;
+let activeConnections: Map<string, Set<ReadableStreamDefaultController>> | undefined;
 
 // Dynamic import to avoid circular dependency
 async function getActiveConnections() {

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { verifySession } from "@/lib/auth/verify-session";
 import { createRateLimit, tooManyRequests } from "@/lib/rate-limit";
 import { sql } from "@vercel/postgres";
@@ -12,7 +12,7 @@ const limiter = createRateLimit({
   windowMs: 15 * 60 * 1000,
 });
 
-export async function POST(req: Request) {
+export async function POST(req: NextRequest) {
   const session = await verifySession(req);
   if (!session.ok) {
     return session.response;

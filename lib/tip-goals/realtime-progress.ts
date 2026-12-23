@@ -4,7 +4,7 @@
  * Publishes goal progress to viewers without per-viewer RPC polling.
  */
 
-import { getGlobalRealtimeClient } from "@/lib/realtime/client";
+import { publishRealtimeMessage } from "@/lib/realtime/pubsub";
 import type { TipGoalProgressUpdate } from "./types";
 import { logger } from "@/lib/tracing/logger";
 
@@ -30,15 +30,10 @@ export async function publishProgressUpdate(
   update: TipGoalProgressUpdate
 ): Promise<void> {
   try {
-    const client = getGlobalRealtimeClient();
     const channel = getProgressChannelName(update.goalId);
 
     // Publish the update to all subscribers of this goal's progress channel
-    await client.publish(channel, {
-      event: "tip-goal:progress",
-      data: update,
-      timestamp: Date.now(),
-    });
+    await publishRealtimeMessage(channel, "tip-goal:progress", update);
 
     logger.info("Published tip goal progress update", {
       operation: "publishProgressUpdate",
@@ -59,14 +54,9 @@ export async function publishProgressUpdate(
  */
 export async function publishGoalReached(goalId: string): Promise<void> {
   try {
-    const client = getGlobalRealtimeClient();
     const channel = getProgressChannelName(goalId);
 
-    await client.publish(channel, {
-      event: "tip-goal:reached",
-      data: { goalId },
-      timestamp: Date.now(),
-    });
+    await publishRealtimeMessage(channel, "tip-goal:reached", { goalId });
 
     logger.info("Published tip goal reached event", {
       operation: "publishGoalReached",
@@ -85,13 +75,10 @@ export async function publishGoalReached(goalId: string): Promise<void> {
  */
 export async function publishDeadlinePassed(goalId: string): Promise<void> {
   try {
-    const client = getGlobalRealtimeClient();
     const channel = getProgressChannelName(goalId);
 
-    await client.publish(channel, {
-      event: "tip-goal:deadline-passed",
-      data: { goalId },
-      timestamp: Date.now(),
+    await publishRealtimeMessage(channel, "tip-goal:deadline-passed", {
+      goalId,
     });
 
     logger.info("Published tip goal deadline-passed event", {
@@ -115,13 +102,12 @@ export async function publishRefundComplete(
   failureCount: number
 ): Promise<void> {
   try {
-    const client = getGlobalRealtimeClient();
     const channel = getProgressChannelName(goalId);
 
-    await client.publish(channel, {
-      event: "tip-goal:refund-complete",
-      data: { goalId, successCount, failureCount },
-      timestamp: Date.now(),
+    await publishRealtimeMessage(channel, "tip-goal:refund-complete", {
+      goalId,
+      successCount,
+      failureCount,
     });
 
     logger.info("Published tip goal refund-complete event", {

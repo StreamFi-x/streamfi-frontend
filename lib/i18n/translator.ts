@@ -130,7 +130,7 @@ export class I18nManager {
     return this.currentLocale;
   }
 
-  public t(key: string, params: Record<string, string | number> = {}): string {
+  public t(key: string, params: Record<string, string | number | undefined> = {}): string {
     const keys = key.split('.');
     let dict = DICTIONARIES[this.currentLocale] || DICTIONARIES['en'];
     let val: unknown = dict;

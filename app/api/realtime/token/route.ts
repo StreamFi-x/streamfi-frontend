@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
     // Attempt to verify session (optional for public channels)
     const session = await verifySession(req);
     const user = session.ok
-      ? { userId: session.userId, wallet: session.wallet }
+      ? { userId: session.userId, wallet: session.wallet ?? undefined }
       : undefined;
 
     // Verify all requested channels

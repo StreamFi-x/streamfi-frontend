@@ -123,7 +123,7 @@ export async function pollTransactionConfirmation(
       const txRecord = (await server
         .transactions()
         .transaction(txHash)
-        .call()) as {
+        .call()) as unknown as {
         successful?: boolean;
         ledger_attr?: number;
         ledger?: number;

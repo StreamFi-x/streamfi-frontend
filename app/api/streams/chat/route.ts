@@ -241,6 +241,7 @@ export async function POST(req: NextRequest) {
       streamer_id,
       chat_slow_mode_seconds,
       sender_role,
+      sender_wallet,
       chat_moderators,
       chat_banned_users,
       chat_muted_users,
@@ -385,13 +386,15 @@ export async function POST(req: NextRequest) {
     const newMessage = messageResult.rows[0];
     await chatWindowCache.invalidate([chatTag(playbackId)]);
 
+    const userWallet = sender_wallet || session.wallet || wallet;
+
     const formattedMessage = {
       id: newMessage.id,
       content,
       messageType,
       user: {
         username: sender_username,
-        wallet: wallet,
+        wallet: userWallet,
       },
       createdAt: newMessage.created_at,
     };
@@ -402,8 +405,6 @@ export async function POST(req: NextRequest) {
       "chat:message",
       formattedMessage
     ).catch(e => console.error("[chat] Realtime publish error:", e));
-
-    const userWallet = sender_wallet || session.wallet || wallet;
 
     return NextResponse.json(
       {

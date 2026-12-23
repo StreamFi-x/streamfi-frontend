@@ -97,7 +97,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
         estimated_remaining_rows,
         error_message
       FROM route_f_backfill_status
-      WHERE table_name = ANY(${filteredTables}::text[])
+      WHERE table_name = ANY(${filteredTables as unknown as string}::text[])
       ORDER BY table_name
     `;
 
@@ -127,7 +127,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
           estimated_remaining_rows,
           error_message
         FROM route_f_backfill_status
-        WHERE table_name = ANY(${filteredTables}::text[])
+        WHERE table_name = ANY(${filteredTables as unknown as string}::text[])
         ORDER BY table_name
       `;
 

@@ -1,7 +1,8 @@
 "use client";
 import type React from "react";
 import { useState, useRef, useEffect } from "react";
-import { Eye, Globe, Lock, Users, Zap } from "lucide-react";
+import { Eye, Globe, Lock, Users, Zap, RefreshCw, Copy } from "lucide-react";
+import type { StreamPrivacy } from "@/lib/stream-access";
 import { toast } from "sonner";
 import StreamKeyModal from "@/components/ui/streamkeyModal";
 import StreamKeyConfirmationModal from "@/components/ui/streamKeyConfirmationModal";

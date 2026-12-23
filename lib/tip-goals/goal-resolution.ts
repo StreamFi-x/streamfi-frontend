@@ -8,6 +8,7 @@
 import { sql } from "@vercel/postgres";
 import type { TipGoal } from "./types";
 import { logger } from "@/lib/tracing/logger";
+import { runTipGoalTransaction } from "./transaction";
 
 /**
  * Result of checking if a new contribution triggers goal-reached.
@@ -43,7 +44,7 @@ export async function recordContributionAndCheckGoal(
 ): Promise<GoalCheckResult> {
   try {
     // Use a transaction with SERIALIZABLE isolation
-    const result = await sql.begin(async sqlTransaction => {
+    const result = await runTipGoalTransaction(async sqlTransaction => {
       // 1. Get current goal state
       const goalResult = await sqlTransaction`
         SELECT 
@@ -140,7 +141,7 @@ export async function checkDeadlinesAndTransition(): Promise<{
     `;
 
     return {
-      passedCount: result.rowCount,
+      passedCount: result.rowCount ?? 0,
     };
   } catch (err) {
     logger.error("Error checking tip goal deadlines", err, {

@@ -18,9 +18,11 @@ export async function rollupHourlyMetrics() {
     const hourStart = new Date(now);
     hourStart.setMinutes(0, 0, 0);
     hourStart.setHours(hourStart.getHours() - 1);
+    const hourStartIso = hourStart.toISOString();
 
     const hourEnd = new Date(hourStart);
     hourEnd.setHours(hourEnd.getHours() + 1);
+    const hourEndIso = hourEnd.toISOString();
 
     logger.info("[telemetry-rollup] Starting hourly rollup", {
       hourStart: hourStart.toISOString(),
@@ -31,8 +33,8 @@ export async function rollupHourlyMetrics() {
     const { rows: streams } = await sql`
       SELECT DISTINCT stream_id
       FROM playback_telemetry_events
-      WHERE recorded_at >= ${hourStart}
-        AND recorded_at < ${hourEnd}
+      WHERE recorded_at >= ${hourStartIso}
+        AND recorded_at < ${hourEndIso}
     `;
 
     let processedStreams = 0;
@@ -54,8 +56,8 @@ export async function rollupHourlyMetrics() {
           SUM(error_count) as total_errors
         FROM playback_session_metrics
         WHERE stream_id = ${streamId}
-          AND started_at >= ${hourStart}
-          AND started_at < ${hourEnd}
+          AND started_at >= ${hourStartIso}
+          AND started_at < ${hourEndIso}
       `;
 
       if (sessions.length > 0 && sessions[0].session_count > 0) {
@@ -77,7 +79,7 @@ export async function rollupHourlyMetrics() {
             total_errors
           ) VALUES (
             ${streamId},
-            ${hourStart},
+            ${hourStartIso},
             ${Number(data.session_count)},
             ${Number(data.unique_viewers)},
             ${Number(data.avg_startup) || 0},
@@ -109,7 +111,7 @@ export async function rollupHourlyMetrics() {
       hourStart: hourStart.toISOString(),
     });
 
-    return { success: true, streamsProcessed };
+    return { success: true, streamsProcessed: processedStreams };
   } catch (error) {
     logger.error("[telemetry-rollup] Hourly rollup failed", {
       error: error instanceof Error ? error.message : String(error),
@@ -129,9 +131,11 @@ export async function rollupDailyMetrics() {
     const dayStart = new Date(now);
     dayStart.setDate(dayStart.getDate() - 1);
     dayStart.setHours(0, 0, 0, 0);
+    const dayStartIso = dayStart.toISOString();
 
     const dayEnd = new Date(dayStart);
     dayEnd.setDate(dayEnd.getDate() + 1);
+    const dayEndIso = dayEnd.toISOString();
 
     logger.info("[telemetry-rollup] Starting daily rollup", {
       dayStart: dayStart.toISOString(),
@@ -142,8 +146,8 @@ export async function rollupDailyMetrics() {
     const { rows: streams } = await sql`
       SELECT DISTINCT stream_id
       FROM playback_metrics_hourly
-      WHERE hour_start >= ${dayStart}
-        AND hour_start < ${dayEnd}
+      WHERE hour_start >= ${dayStartIso}
+        AND hour_start < ${dayEndIso}
     `;
 
     let processedStreams = 0;
@@ -165,8 +169,8 @@ export async function rollupDailyMetrics() {
           SUM(total_errors) as total_errors
         FROM playback_metrics_hourly
         WHERE stream_id = ${streamId}
-          AND hour_start >= ${dayStart}
-          AND hour_start < ${dayEnd}
+          AND hour_start >= ${dayStartIso}
+          AND hour_start < ${dayEndIso}
       `;
 
       if (dayData.length > 0 && dayData[0].session_count > 0) {
@@ -188,7 +192,7 @@ export async function rollupDailyMetrics() {
             total_errors
           ) VALUES (
             ${streamId},
-            ${dayStart},
+            ${dayStartIso},
             ${Number(data.session_count)},
             ${Number(data.unique_viewers)},
             ${Number(data.avg_startup) || 0},
@@ -220,7 +224,7 @@ export async function rollupDailyMetrics() {
       dayStart: dayStart.toISOString(),
     });
 
-    return { success: true, streamsProcessed };
+    return { success: true, streamsProcessed: processedStreams };
   } catch (error) {
     logger.error("[telemetry-rollup] Daily rollup failed", {
       error: error instanceof Error ? error.message : String(error),

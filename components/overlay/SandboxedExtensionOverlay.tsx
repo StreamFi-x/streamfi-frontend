@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { useRealtimeChannel } from "@/hooks/useRealtime";
+import type { RealtimeMessage } from "@/lib/realtime/pubsub";
 
 export interface ExtensionConfig {
   id: string;
@@ -50,7 +51,7 @@ export function SandboxedExtensionOverlay({
   useRealtimeChannel(
     playbackId ? `stream:${playbackId}:overlay` : null,
     useCallback(
-      (msg) => {
+      (msg: RealtimeMessage) => {
         if (msg.event === "extension:kill" && msg.data?.extensionId) {
           const killedId = msg.data.extensionId;
           setActiveExtensions((curr) => curr.filter((e) => e.id !== killedId));

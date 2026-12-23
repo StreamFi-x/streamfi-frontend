@@ -28,8 +28,8 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(
       {
-        apiKey: result.apiKey,
-        key: result.rawKey,
+        apiKey: result.newApiKey,
+        key: result.secretKey,
       },
       { status: 200 }
     );

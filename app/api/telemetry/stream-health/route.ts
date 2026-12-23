@@ -82,8 +82,8 @@ async function queryHourlyMetrics(
       total_errors
     FROM playback_metrics_hourly
     WHERE stream_id = ${streamId}
-      AND hour_start >= ${start}
-      AND hour_start <= ${end}
+      AND hour_start >= ${start.toISOString()}
+      AND hour_start <= ${end.toISOString()}
     ORDER BY hour_start DESC
     LIMIT 168
   `;
@@ -133,8 +133,8 @@ async function queryDailyMetrics(
       total_errors
     FROM playback_metrics_daily
     WHERE stream_id = ${streamId}
-      AND day_start >= ${start}
-      AND day_start <= ${end}
+      AND day_start >= ${start.toISOString()}
+      AND day_start <= ${end.toISOString()}
     ORDER BY day_start DESC
     LIMIT 90
   `;
@@ -188,8 +188,8 @@ async function computeMetricsFromRaw(streamId: string, timeWindow: string) {
       SUM(CASE WHEN error_count > 0 THEN 1 ELSE 0 END)::float / COUNT(*) as error_rate
     FROM playback_session_metrics
     WHERE stream_id = ${streamId}
-      AND started_at >= ${start}
-      AND started_at <= ${now}
+      AND started_at >= ${start.toISOString()}
+      AND started_at <= ${now.toISOString()}
   `;
 
   if (rows.length === 0 || !rows[0]) {

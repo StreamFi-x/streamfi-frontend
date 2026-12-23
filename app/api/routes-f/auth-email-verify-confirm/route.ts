@@ -144,6 +144,9 @@ export async function POST(request: NextRequest) {
     );
   } catch (error) {
     console.error("[routes-f auth-email-verify-confirm POST]", error);
-    return createSanitizedErrorResponse(error, "Failed to verify email");
+    return createSanitizedErrorResponse(error, {
+      context: "routes-f auth-email-verify-confirm POST",
+      publicMessage: "Failed to verify email",
+    });
   }
 }

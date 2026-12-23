@@ -170,7 +170,8 @@ export async function executeEmailWithRetryAndDeadLetter<T>(
       ) {
         const errMsg =
           typeof (result as { error?: unknown }).error === "string"
-            ? (result as { error: string }).error || "Email delivery failed"
+            ? (result as unknown as { error: string }).error ||
+              "Email delivery failed"
             : "Email delivery returned success=false";
         throw new Error(errMsg);
       }

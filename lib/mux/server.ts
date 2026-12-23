@@ -298,9 +298,11 @@ export async function updateMuxStreamRecording(
       mux.video.liveStreams.update(
         streamId,
         {
-          new_asset_settings: enable
-            ? { playback_policy: ["public"] as any }
-            : {},
+          new_asset_settings: (enable
+            ? { playback_policy: ["public"] }
+            : {}) as unknown as Parameters<
+            typeof mux.video.liveStreams.update
+          >[1]["new_asset_settings"],
         },
         options
       )

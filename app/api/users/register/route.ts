@@ -1,4 +1,4 @@
-import { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { checkExistingTableDetail, validateEmail } from "@/utils/validators";
 import { sql } from "@vercel/postgres";
 import { sendWelcomeRegistrationEmail } from "@/utils/send-email";
@@ -74,7 +74,7 @@ async function handler(req: NextRequest) {
     }
     throw error;
   }
-  const username = prepared.value;
+  const username = prepared.username;
 
   const reservedUsernameError = getReservedUsernameError(username);
   if (reservedUsernameError) {
@@ -83,8 +83,6 @@ async function handler(req: NextRequest) {
       { status: 400 }
     );
   }
-  }
-  const username = prepared.username;
 
   if (!wallet) {
     return apiBadRequest("Wallet is required");

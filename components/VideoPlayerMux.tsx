@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { MaxResolutionValue } from "@mux/playback-core";
 import MuxPlayer from "@mux/mux-player-react";
 import { getMuxViewerId } from "@/lib/mux/viewer-id";
 import { useNetworkQuality, getNetworkStatusDescription, getMaxQualityForNetwork } from "@/hooks/useNetworkQuality";
@@ -108,7 +109,7 @@ export default function VideoPlayerMux({
         primaryColor="#ac39f2"
         secondaryColor="#000000"
         targetLiveWindow={1.5}
-        maxResolution={maxQuality as "auto" | "1080p" | "720p" | "480p" | "360p" | "240p"}
+        maxResolution={maxQuality as MaxResolutionValue}
         minResolution="480p"
         preferPlayback="mse"
         startTime={-10}

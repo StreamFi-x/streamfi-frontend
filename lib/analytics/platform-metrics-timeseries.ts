@@ -29,26 +29,28 @@ export interface MetricCaptureResult {
  * Returns count of distinct users with activity in a day
  */
 async function calculateDAU(day: Date): Promise<number> {
-  const startOfDay_ = startOfDay(day);
-  const endOfDay = new Date(startOfDay_);
-  endOfDay.setDate(endOfDay.getDate() + 1);
+    const startOfDay_ = startOfDay(day);
+    const endOfDay = new Date(startOfDay_);
+    endOfDay.setDate(endOfDay.getDate() + 1);
+    const startIso = startOfDay_.toISOString();
+    const endIso = endOfDay.toISOString();
 
-  const { rows } = await sql`
-    SELECT COUNT(DISTINCT user_id) as dau
-    FROM (
-      SELECT DISTINCT user_id FROM stream_viewers
-      WHERE joined_at >= ${startOfDay_} AND joined_at < ${endOfDay}
-      UNION
-      SELECT DISTINCT follower_id FROM user_follows
-      WHERE created_at >= ${startOfDay_} AND created_at < ${endOfDay}
-      UNION
-      SELECT DISTINCT supporter_id FROM tip_transactions
-      WHERE created_at >= ${startOfDay_} AND created_at < ${endOfDay}
-      UNION
-      SELECT DISTINCT creator_id FROM stream_sessions
-      WHERE started_at >= ${startOfDay_} AND started_at < ${endOfDay}
-    ) AS active_users
-  `;
+    const { rows } = await sql`
+      SELECT COUNT(DISTINCT user_id) as dau
+      FROM (
+        SELECT DISTINCT user_id FROM stream_viewers
+        WHERE joined_at >= ${startIso} AND joined_at < ${endIso}
+        UNION
+        SELECT DISTINCT follower_id FROM user_follows
+        WHERE created_at >= ${startIso} AND created_at < ${endIso}
+        UNION
+        SELECT DISTINCT supporter_id FROM tip_transactions
+        WHERE created_at >= ${startIso} AND created_at < ${endIso}
+        UNION
+        SELECT DISTINCT creator_id FROM stream_sessions
+        WHERE started_at >= ${startIso} AND started_at < ${endIso}
+      ) AS active_users
+    `;
 
   return Number(rows[0]?.dau || 0);
 }
@@ -73,11 +75,13 @@ async function calculateTipsVolumeUSD(day: Date): Promise<number> {
   const startOfDay_ = startOfDay(day);
   const endOfDay = new Date(startOfDay_);
   endOfDay.setDate(endOfDay.getDate() + 1);
+  const startIso = startOfDay_.toISOString();
+  const endIso = endOfDay.toISOString();
 
   const { rows } = await sql`
     SELECT COALESCE(SUM(price_usd), 0) as total_usd
     FROM tip_transactions
-    WHERE created_at >= ${startOfDay_} AND created_at < ${endOfDay}
+    WHERE created_at >= ${startIso} AND created_at < ${endIso}
   `;
 
   return Number(rows[0]?.total_usd || 0);
@@ -90,11 +94,13 @@ async function calculateTipsVolumeXLM(day: Date): Promise<number> {
   const startOfDay_ = startOfDay(day);
   const endOfDay = new Date(startOfDay_);
   endOfDay.setDate(endOfDay.getDate() + 1);
+  const startIso = startOfDay_.toISOString();
+  const endIso = endOfDay.toISOString();
 
   const { rows } = await sql`
     SELECT COALESCE(SUM(amount_xlm), 0) as total_xlm
     FROM tip_transactions
-    WHERE created_at >= ${startOfDay_} AND created_at < ${endOfDay}
+    WHERE created_at >= ${startIso} AND created_at < ${endIso}
   `;
 
   return Number(rows[0]?.total_xlm || 0);
@@ -107,6 +113,8 @@ async function calculateStreamingHours(day: Date): Promise<number> {
   const startOfDay_ = startOfDay(day);
   const endOfDay = new Date(startOfDay_);
   endOfDay.setDate(endOfDay.getDate() + 1);
+  const startIso = startOfDay_.toISOString();
+  const endIso = endOfDay.toISOString();
 
   const { rows } = await sql`
     SELECT COALESCE(
@@ -114,7 +122,7 @@ async function calculateStreamingHours(day: Date): Promise<number> {
       0
     ) as total_hours
     FROM stream_sessions
-    WHERE started_at >= ${startOfDay_} AND started_at < ${endOfDay}
+    WHERE started_at >= ${startIso} AND started_at < ${endIso}
   `;
 
   return Number(rows[0]?.total_hours || 0);
@@ -128,15 +136,17 @@ async function calculateNewCreators(day: Date): Promise<number> {
   const startOfDay_ = startOfDay(day);
   const endOfDay = new Date(startOfDay_);
   endOfDay.setDate(endOfDay.getDate() + 1);
+  const startIso = startOfDay_.toISOString();
+  const endIso = endOfDay.toISOString();
 
   const { rows } = await sql`
     SELECT COUNT(DISTINCT user_id) as new_creators
     FROM stream_sessions ss
-    WHERE ss.started_at >= ${startOfDay_} AND ss.started_at < ${endOfDay}
+    WHERE ss.started_at >= ${startIso} AND ss.started_at < ${endIso}
       AND NOT EXISTS (
         SELECT 1 FROM stream_sessions ss2
         WHERE ss2.user_id = ss.user_id
-          AND ss2.started_at < ${startOfDay_}
+          AND ss2.started_at < ${startIso}
       )
   `;
 
@@ -209,7 +219,7 @@ export async function captureMetric(
         INSERT INTO platform_metrics_hourly (
           metric_key, metric_version, hour_timestamp, value, value_type
         )
-        VALUES (${metricKey}, ${metricVersion}, ${normalizedTimestamp}, ${value}, 'count')
+        VALUES (${metricKey}, ${metricVersion}, ${normalizedTimestamp.toISOString()}, ${value}, 'count')
         ON CONFLICT (metric_key, metric_version, hour_timestamp)
         DO UPDATE SET value = EXCLUDED.value, captured_at = NOW()
       `;
@@ -218,7 +228,7 @@ export async function captureMetric(
         INSERT INTO platform_metrics_daily (
           metric_key, metric_version, day_timestamp, value, value_type, source
         )
-        VALUES (${metricKey}, ${metricVersion}, ${normalizedTimestamp}, ${value}, 'count', 'computed')
+        VALUES (${metricKey}, ${metricVersion}, ${normalizedTimestamp.toISOString()}, ${value}, 'count', 'computed')
         ON CONFLICT (metric_key, metric_version, day_timestamp)
         DO UPDATE SET value = EXCLUDED.value, captured_at = NOW()
       `;
@@ -227,7 +237,7 @@ export async function captureMetric(
         INSERT INTO platform_metrics_monthly (
           metric_key, metric_version, month_timestamp, value, value_type, source
         )
-        VALUES (${metricKey}, ${metricVersion}, ${normalizedTimestamp}, ${value}, 'count', 'computed')
+        VALUES (${metricKey}, ${metricVersion}, ${normalizedTimestamp.toISOString()}, ${value}, 'count', 'computed')
         ON CONFLICT (metric_key, metric_version, month_timestamp)
         DO UPDATE SET value = EXCLUDED.value, captured_at = NOW()
       `;
@@ -271,14 +281,16 @@ export async function getMetricTrend(
 ): Promise<Array<{ timestamp: Date; value: number }>> {
   try {
     let rows;
+    const startIso = startDate.toISOString();
+    const endIso = endDate.toISOString();
 
     if (granularity === "hourly") {
       const result = await sql`
         SELECT hour_timestamp, value
         FROM platform_metrics_hourly
         WHERE metric_key = ${metricKey}
-          AND hour_timestamp >= ${startDate}
-          AND hour_timestamp <= ${endDate}
+          AND hour_timestamp >= ${startIso}
+          AND hour_timestamp <= ${endIso}
         ORDER BY hour_timestamp DESC
         LIMIT ${limit}
       `;
@@ -288,8 +300,8 @@ export async function getMetricTrend(
         SELECT day_timestamp, value
         FROM platform_metrics_daily
         WHERE metric_key = ${metricKey}
-          AND day_timestamp >= ${startDate}
-          AND day_timestamp <= ${endDate}
+          AND day_timestamp >= ${startIso}
+          AND day_timestamp <= ${endIso}
         ORDER BY day_timestamp DESC
         LIMIT ${limit}
       `;
@@ -299,8 +311,8 @@ export async function getMetricTrend(
         SELECT month_timestamp, value
         FROM platform_metrics_monthly
         WHERE metric_key = ${metricKey}
-          AND month_timestamp >= ${startDate}
-          AND month_timestamp <= ${endDate}
+          AND month_timestamp >= ${startIso}
+          AND month_timestamp <= ${endIso}
         ORDER BY month_timestamp DESC
         LIMIT ${limit}
       `;

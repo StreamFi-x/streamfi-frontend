@@ -69,12 +69,11 @@ function getTransporter(): Transporter {
           privateKey: dkimPrivateKey,
         },
       }),
-      pool: {
-        maxConnections: 5,
-        maxMessages: 100,
-        rateDelta: 1000,
-        rateLimit: 14, // 14 messages per second (Gmail limit safety margin)
-      },
+      pool: true,
+      maxConnections: 5,
+      maxMessages: 100,
+      rateDelta: 1000,
+      rateLimit: 14, // 14 messages per second (Gmail limit safety margin)
     });
   }
 

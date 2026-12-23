@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import { Info } from "lucide-react";
-import { Card } from "@/components/ui/card";
 
 export type LatencyMode = "low" | "standard";
 
@@ -30,7 +29,7 @@ export const LatencyModeSelector: React.FC<LatencyModeSelectorProps> = ({
   const isLowLatency = value === "low";
 
   return (
-    <Card className={`p-4 border border-border ${className}`}>
+    <div className={`rounded-xl border bg-card text-card-foreground shadow p-4 border-border ${className}`}>
       <div className="mb-4">
         <h3 className="text-sm font-semibold text-foreground mb-2 flex items-center gap-2">
           <Info className="w-4 h-4" />
@@ -124,7 +123,7 @@ export const LatencyModeSelector: React.FC<LatencyModeSelectorProps> = ({
           <strong>📋 Note:</strong> Your current default is <span className="font-medium">{isLowLatency ? "Low Latency" : "Standard Latency"}</span>. You can change your global default anytime in Stream Settings after going live.
         </p>
       </div>
-    </Card>
+    </div>
   );
 };
 

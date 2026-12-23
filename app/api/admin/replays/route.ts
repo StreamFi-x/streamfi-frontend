@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { sql } from "@vercel/postgres";
-import { requireAdminSession } from "@/lib/admin-auth";
+import { authorizeAdmin } from "@/lib/admin-auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /** GET /api/admin/replays: recent session replay reconstructions (#1750). */
 export async function GET(req: NextRequest) {
-  const adminDenied = await requireAdminSession("admin/replays");
+  const { response: adminDenied } = await authorizeAdmin(req, "admin/replays");
   if (adminDenied) {
     return adminDenied;
   }
