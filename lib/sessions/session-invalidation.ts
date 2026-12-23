@@ -35,7 +35,7 @@ export async function publishInvalidationEvent(
         ${event.userId},
         ${event.sessionId ?? null},
         ${event.rawToken ? hashToken(event.rawToken) : null},
-        ${event.invalidatedAt},
+        ${event.invalidatedAt.toISOString()},
         ${event.reason}
       )
     `;

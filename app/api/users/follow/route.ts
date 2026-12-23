@@ -76,7 +76,7 @@ export async function POST(req: NextRequest) {
       }
 
       // Write notification only if this follow was newly created (not a retried/duplicate click)
-      if (followResult.rowCount > 0) {
+      if ((followResult.rowCount ?? 0) > 0) {
         try {
           // Check if user has follow notifications enabled
           const shouldSend = await shouldSendInAppNotification(

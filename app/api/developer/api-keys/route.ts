@@ -64,7 +64,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         apiKey: result.apiKey,
-        key: result.rawKey,
+        key: result.secretKey,
       },
       { status: 201 }
     );

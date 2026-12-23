@@ -21,6 +21,12 @@ import { logger } from "@/lib/tracing/logger";
 const BASE_RESERVE_STROOPS = 2_000_000; // 2 XLM in stroops
 const PER_ENTRY_RESERVE_STROOPS = 500_000; // 0.5 XLM in stroops
 
+/** Fields from a Horizon account needed for reserve calculations. */
+type AccountSnapshot = Pick<
+  Horizon.AccountResponse,
+  "id" | "balances" | "subentry_count"
+>;
+
 /**
  * Calculate the minimum reserve requirement for an account based on its current state.
  *
@@ -39,7 +45,7 @@ const PER_ENTRY_RESERVE_STROOPS = 500_000; // 0.5 XLM in stroops
  * Note: The account object from Horizon includes subentry_count which includes
  * trustlines, offers, signers, and data entries. We use this for the calculation.
  */
-export function calculateMinimumReserveStroops(account: Horizon.AccountResponse): number {
+export function calculateMinimumReserveStroops(account: AccountSnapshot): number {
   // subentry_count includes trustlines, offers, signers, data entries, sponsorships
   const subentryCount = account.subentry_count || 0;
   const totalReserve = BASE_RESERVE_STROOPS + subentryCount * PER_ENTRY_RESERVE_STROOPS;
@@ -78,7 +84,7 @@ function xlmToStroops(xlm: string | number): number {
  * - This correctly handles accounts with zero trustlines (still need base reserve)
  * - Automatically accounts for additional reserves when trustlines are added/removed
  */
-export function calculateSpendableBalance(account: Horizon.AccountResponse): string {
+export function calculateSpendableBalance(account: AccountSnapshot): string {
   try {
     const nativeBalance = account.balances.find(b => b.asset_type === "native");
     if (!nativeBalance) {
@@ -123,7 +129,7 @@ export interface BalanceInfo {
  * @param account - Stellar account object from Horizon
  * @returns BalanceInfo object with raw, spendable, and reserve amounts
  */
-export function getBalanceInfo(account: Horizon.AccountResponse): BalanceInfo {
+export function getBalanceInfo(account: AccountSnapshot): BalanceInfo {
   const nativeBalance = account.balances.find(b => b.asset_type === "native");
   const rawBalance = nativeBalance?.balance ?? "0";
   const reserveStroops = calculateMinimumReserveStroops(account);

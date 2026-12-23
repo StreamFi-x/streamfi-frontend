@@ -46,14 +46,11 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const result = await runScheduledJob(
-    {
-      name: "cron-capture-platform-metrics",
-      alertCategory: "platform_analytics",
-      timeoutSeconds: 300, // 5 minutes for all metrics
-      leaseSeconds: 600, // 10 minutes lease
-    },
-    async () => {
+  const result = await runScheduledJob({
+    name: "cron-capture-platform-metrics",
+    timeoutMs: 300_000, // 5 minutes for all metrics
+    leaseSeconds: 600, // 10 minutes lease
+    run: async () => {
       const now = new Date();
       const capturedMetrics: Record<string, number> = {};
       let successCount = 0;
@@ -88,25 +85,37 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         metrics: capturedMetrics,
       });
 
+      const summary = {
+        captured_metrics: capturedMetrics,
+        success_count: successCount,
+        failure_count: failureCount,
+        captured_at: now.toISOString(),
+      };
+
       return {
-        summary: {
-          status: failureCount === 0 ? "success" : "partial",
-          captured_metrics: capturedMetrics,
+        status:
+          failureCount === 0
+            ? ("succeeded" as const)
+            : successCount > 0
+              ? ("partial" as const)
+              : ("failed" as const),
+        metrics: {
+          ...capturedMetrics,
           success_count: successCount,
           failure_count: failureCount,
-          captured_at: now.toISOString(),
         },
+        detail: summary,
       };
-    }
-  );
+    },
+  });
 
-  if (result.status === "completed") {
-    const isPartial = result.summary.failure_count > 0;
+  if (result.status === "succeeded" || result.status === "partial") {
+    const isPartial = result.status === "partial";
     return NextResponse.json(
       {
         status: isPartial ? "partial_success" : "success",
         message: "Platform metrics captured",
-        data: result.summary,
+        data: result.detail,
       },
       { status: isPartial ? 207 : 200 }
     );

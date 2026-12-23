@@ -28,16 +28,16 @@ export async function POST(request: NextRequest) {
     if (rollupType === "hourly") {
       const result = await rollupHourlyMetrics();
       return NextResponse.json({
-        success: true,
         rollupType: "hourly",
         ...result,
+        success: true,
       });
     } else if (rollupType === "daily") {
       const result = await rollupDailyMetrics();
       return NextResponse.json({
-        success: true,
         rollupType: "daily",
         ...result,
+        success: true,
       });
     } else if (rollupType === "all") {
       const hourlyResult = await rollupHourlyMetrics();

@@ -74,7 +74,7 @@ async function isUserAdmin(user_id: string): Promise<boolean> {
     `;
     return rows.length > 0;
   } catch (error) {
-    logger.warn("[tip-dispute-list] Error checking admin status:", error);
+    logger.warn("[tip-dispute-list] Error checking admin status:", { error });
     return false;
   }
 }

@@ -51,7 +51,7 @@ async function sha256Hex(value: string): Promise<string | null> {
   }
   const digest = await subtle.digest(
     "SHA-256",
-    new TextEncoder().encode(value)
+    new TextEncoder().encode(value) as unknown as BufferSource
   );
   return Array.from(new Uint8Array(digest), b =>
     b.toString(16).padStart(2, "0")

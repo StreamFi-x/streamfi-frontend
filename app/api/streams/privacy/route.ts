@@ -18,13 +18,10 @@ const VALID_PRIVACY: StreamPrivacy[] = [
  */
 export async function GET(req: NextRequest) {
   const session = await verifySession(req);
-  if (!session.ok) {return session.response;}
+  if (!session.ok) {
+    return session.response;
+  }
   try {
-    const session = await verifySession(req);
-    if (!session.ok) {
-      return session.response;
-    }
-
     const { searchParams } = new URL(req.url);
     const requestedWallet = searchParams.get("wallet");
 
@@ -38,10 +35,9 @@ export async function GET(req: NextRequest) {
     }
 
     const result = await sql`
-      SELECT id, stream_privacy, share_token, wallet
+      SELECT id, stream_privacy, share_token
       FROM users
-      WHERE id = ${session.userId}
-      WHERE LOWER(wallet) = LOWER(${wallet}) AND deleted_at IS NULL
+      WHERE id = ${session.userId} AND deleted_at IS NULL
     `;
     if (result.rows.length === 0) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
@@ -72,13 +68,10 @@ export async function GET(req: NextRequest) {
  */
 export async function POST(req: NextRequest) {
   const session = await verifySession(req);
-  if (!session.ok) {return session.response;}
+  if (!session.ok) {
+    return session.response;
+  }
   try {
-    const session = await verifySession(req);
-    if (!session.ok) {
-      return session.response;
-    }
-
     const body = await req.json();
     const { wallet, privacy, rotate_token } = body ?? {};
 
@@ -105,8 +98,7 @@ export async function POST(req: NextRequest) {
     const userResult = await sql`
       SELECT id, stream_privacy, share_token
       FROM users
-      WHERE id = ${session.userId}
-      WHERE LOWER(wallet) = LOWER(${wallet}) AND deleted_at IS NULL
+      WHERE id = ${session.userId} AND deleted_at IS NULL
     `;
     if (userResult.rows.length === 0) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });

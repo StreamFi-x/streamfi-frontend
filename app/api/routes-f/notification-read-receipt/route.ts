@@ -131,7 +131,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
             SET is_read = true
             WHERE user_id = ${session.userId}::uuid
               AND is_read = false
-              AND id = ANY(${notification_ids ?? []}::uuid[])
+              AND id = ANY(${(notification_ids ?? []) as unknown as string}::uuid[])
             RETURNING id
           `;
 

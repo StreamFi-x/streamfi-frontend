@@ -5,7 +5,6 @@ import { CACHE_POLICIES, cacheTags } from "@/lib/cache";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { serializeJsonLd } from "@/lib/security/json-ld";
 import UsernameLayoutClient from "./UsernameLayoutClient";
 import ErrorBoundary from "@/components/error/ErrorBoundary";
 import { safeJsonLd } from "@/lib/security/json-ld";

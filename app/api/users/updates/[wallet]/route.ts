@@ -335,6 +335,9 @@ export async function PUT(
     logger.error("User profile update error", err, {
       route: "PUT /api/users/updates/[wallet]",
     });
-    return createSanitizedErrorResponse(err, "Internal server error");
+    return createSanitizedErrorResponse(err, {
+      context: "PUT /api/users/updates/[wallet]",
+      publicMessage: "Internal server error",
+    });
   }
 }

@@ -16,7 +16,7 @@ export async function verifyTotp(userId: string, code: string): Promise<boolean>
   if (!rows[0]?.totp_secret_enc) {return false;}
   try {
     const secret = decryptSecret(rows[0].totp_secret_enc, "TOTP");
-    return authenticator.verify({ token: code.replace(/\s/g, ""), secret, window: 1 });
+    return authenticator.verify({ token: code.replace(/\s/g, ""), secret });
   } catch {
     return false;
   }

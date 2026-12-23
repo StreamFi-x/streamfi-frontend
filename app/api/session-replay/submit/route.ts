@@ -70,7 +70,7 @@ export async function POST(req: NextRequest) {
         ${JSON.stringify(report.errorDetails ?? null)}::JSONB,
         ${JSON.stringify(report.breadcrumbs.slice(-MAX_BREADCRUMBS))}::JSONB,
         ${JSON.stringify(report.environment ?? {})}::JSONB,
-        ${timestamp}
+        ${timestamp.toISOString()}
       )
       ON CONFLICT (id) DO NOTHING
     `;

@@ -389,19 +389,6 @@ const VerifyEmailModal: React.FC<{
         title={feedback?.title || ""}
         message={feedback?.message || ""}
       />
-      <StepUpDialog
-        action={stepUpAction}
-        resourceId="self"
-        onCancel={() => setStepUpAction(null)}
-        onApproved={(challengeId, action) => {
-          setStepUpAction(null);
-          if (action === "wallet_export") {
-            void handleExportKey(challengeId);
-          } else {
-            void handleRegenerateWallet(challengeId);
-          }
-        }}
-      />
     </>
   );
 };
@@ -869,7 +856,7 @@ const PrivacySecurityPage: React.FC = () => {
 
             {!exportedKey ? (
               <button
-                onClick={handleExportKey}
+                onClick={() => void handleExportKey()}
                 disabled={isExporting}
                 className="bg-highlight hover:bg-highlight/80 disabled:opacity-50 text-white px-5 py-2 rounded-md text-sm font-medium flex items-center gap-2"
               >
@@ -932,7 +919,7 @@ const PrivacySecurityPage: React.FC = () => {
                       custodial address.
                     </p>
                     <button
-                      onClick={handleRegenerateWallet}
+                      onClick={() => void handleRegenerateWallet()}
                       disabled={isRegenerating}
                       className="bg-orange-600 hover:bg-orange-500 disabled:opacity-50 text-white px-4 py-1.5 rounded-md text-xs font-medium flex items-center gap-2"
                     >
@@ -1006,6 +993,19 @@ const PrivacySecurityPage: React.FC = () => {
         type={feedback?.type || "success"}
         title={feedback?.title || ""}
         message={feedback?.message || ""}
+      />
+      <StepUpDialog
+        action={stepUpAction}
+        resourceId="self"
+        onCancel={() => setStepUpAction(null)}
+        onApproved={(challengeId, action) => {
+          setStepUpAction(null);
+          if (action === "wallet_export") {
+            void handleExportKey(challengeId);
+          } else {
+            void handleRegenerateWallet(challengeId);
+          }
+        }}
       />
     </div>
   );

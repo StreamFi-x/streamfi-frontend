@@ -5,8 +5,6 @@
  * The DB subscriptions table is a synced cache; contract state is the source of truth.
  */
 
-import { Keypair } from "@stellar/js-sdk";
-
 export interface OnChainSubscription {
   subscriber: string;
   creator: string;

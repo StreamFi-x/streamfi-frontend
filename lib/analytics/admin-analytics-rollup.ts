@@ -61,7 +61,7 @@ export async function captureAdminAnalyticsSnapshot(): Promise<AdminAnalyticsSna
         total_categories
       )
       VALUES (
-        ${today},
+        ${today.toISOString()},
         ${Number(snapshot.total_users_active)},
         ${Number(snapshot.total_users_banned)},
         ${Number(snapshot.live_streams_count)},
@@ -183,8 +183,8 @@ export async function getAdminAnalyticsTrend(
         total_categories,
         captured_at
       FROM admin_analytics_daily_rollup
-      WHERE metric_date >= ${startDate}
-        AND metric_date <= ${endDate}
+      WHERE metric_date >= ${startDate.toISOString()}
+        AND metric_date <= ${endDate.toISOString()}
       ORDER BY metric_date DESC
       LIMIT ${limit}
     `;

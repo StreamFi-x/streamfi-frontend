@@ -35,14 +35,11 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const result = await runScheduledJob(
-    {
-      name: "cron-capture-admin-analytics",
-      alertCategory: "platform_analytics",
-      timeoutSeconds: 60,
-      leaseSeconds: 120,
-    },
-    async () => {
+  const result = await runScheduledJob({
+    name: "cron-capture-admin-analytics",
+    leaseSeconds: 120,
+    timeoutMs: 60_000,
+    run: async () => {
       const snapshot = await captureAdminAnalyticsSnapshot();
 
       logger.info("[cron-capture-admin-analytics] Snapshot captured", {
@@ -51,28 +48,39 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         liveStreams: snapshot.liveStreamsCount,
       });
 
-      return {
-        summary: {
-          status: "success",
-          total_users_active: snapshot.totalUsersActive,
-          total_users_banned: snapshot.totalUsersBanned,
-          live_streams: snapshot.liveStreamsCount,
-          pending_stream_reports: snapshot.pendingStreamReports,
-          pending_bug_reports: snapshot.pendingBugReports,
-          new_users_7d: snapshot.newUsersCount,
-          total_categories: snapshot.totalCategories,
-          captured_at: snapshot.capturedAt.toISOString(),
-        },
+      const summary = {
+        total_users_active: snapshot.totalUsersActive,
+        total_users_banned: snapshot.totalUsersBanned,
+        live_streams: snapshot.liveStreamsCount,
+        pending_stream_reports: snapshot.pendingStreamReports,
+        pending_bug_reports: snapshot.pendingBugReports,
+        new_users_7d: snapshot.newUsersCount,
+        total_categories: snapshot.totalCategories,
+        captured_at: snapshot.capturedAt.toISOString(),
       };
-    }
-  );
 
-  if (result.status === "completed") {
+      return {
+        status: "succeeded" as const,
+        metrics: {
+          total_users_active: summary.total_users_active,
+          total_users_banned: summary.total_users_banned,
+          live_streams: summary.live_streams,
+          pending_stream_reports: summary.pending_stream_reports,
+          pending_bug_reports: summary.pending_bug_reports,
+          new_users_7d: summary.new_users_7d,
+          total_categories: summary.total_categories,
+        },
+        detail: summary,
+      };
+    },
+  });
+
+  if (result.status === "succeeded" || result.status === "partial") {
     return NextResponse.json(
       {
         status: "success",
         message: "Admin analytics snapshot captured",
-        data: result.summary,
+        data: result.detail,
         captured_at: new Date().toISOString(),
       },
       { status: 200 }

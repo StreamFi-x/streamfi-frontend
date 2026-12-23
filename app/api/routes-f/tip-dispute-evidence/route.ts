@@ -63,7 +63,7 @@ async function isUserAdmin(user_id: string): Promise<boolean> {
     `;
     return rows.length > 0;
   } catch (error) {
-    logger.warn("[tip-dispute-evidence] Error checking admin status:", error);
+    logger.warn("[tip-dispute-evidence] Error checking admin status:", { error });
     return false;
   }
 }
@@ -173,7 +173,7 @@ async function updateDisputeStatusIfNeeded(dispute_id: string): Promise<void> {
         AND status = 'open'
     `;
   } catch (error) {
-    logger.warn("[tip-dispute-evidence] Error updating dispute status:", error);
+    logger.warn("[tip-dispute-evidence] Error updating dispute status:", { error });
     // Non-critical
   }
 }

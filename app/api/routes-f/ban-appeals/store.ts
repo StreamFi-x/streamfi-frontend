@@ -75,8 +75,7 @@ export function listPendingAppeals(creator_id: string): PendingAppealSummary[] {
       appeal_id,
       viewer_id,
       message,
-      status: "pending" as const,
-      status: status as "pending",
+      status: "pending",
       created_at,
     }));
 }

@@ -9,6 +9,7 @@ import { sql } from "@vercel/postgres";
 import type { TipGoalContribution, RefundRetryConfig } from "./types";
 import { DEFAULT_REFUND_CONFIG } from "./types";
 import { logger } from "@/lib/tracing/logger";
+import { runTipGoalTransaction } from "./transaction";
 
 /**
  * Result of a refund processing run.
@@ -30,7 +31,7 @@ export interface RefundProcessingResult {
  */
 export async function initiateGoalRefunds(goalId: string): Promise<void> {
   try {
-    await sql.begin(async sqlTransaction => {
+    await runTipGoalTransaction(async sqlTransaction => {
       // 1. Verify goal is in DEADLINE_PASSED state
       const goalResult = await sqlTransaction`
         SELECT id, status FROM tip_goals WHERE id = ${goalId} FOR UPDATE
@@ -177,7 +178,7 @@ export async function processPendingRefunds(
                 refund_failed_reason = 'transient_failure',
                 refund_attempted_at = NOW(),
                 refund_attempt_count = refund_attempt_count + 1,
-                refund_next_retry_at = ${nextRetry}
+                refund_next_retry_at = ${nextRetry.toISOString()}
               WHERE id = ${contribution.id}
             `;
 

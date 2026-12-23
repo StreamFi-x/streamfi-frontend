@@ -62,7 +62,9 @@ function checkRateLimit(userId: string): boolean {
   return true;
 }
 
-export async function POST(req: NextRequest): Promise<NextResponse<DiagnosticResponse>> {
+export async function POST(
+  req: NextRequest
+): Promise<NextResponse<DiagnosticResponse> | NextResponse> {
   // Verify session
   const session = await verifySession(req);
   if (!session.ok) {

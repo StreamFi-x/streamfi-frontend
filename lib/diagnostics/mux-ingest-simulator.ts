@@ -234,8 +234,13 @@ export async function collectMuxMetrics(
         if (livestream && livestream.status === "active") {
           // Track the stream is active
           // In production, we'd parse detailed metrics from Mux's insights API
-          metrics.averageBitrate = livestream.recent_mux_insights?.bitrate_window_ms
-            ? Math.round(livestream.recent_mux_insights.bitrate_window_ms)
+          const insights = (
+            livestream as unknown as {
+              recent_mux_insights?: { bitrate_window_ms?: number };
+            }
+          ).recent_mux_insights;
+          metrics.averageBitrate = insights?.bitrate_window_ms
+            ? Math.round(insights.bitrate_window_ms)
             : 0;
         }
 

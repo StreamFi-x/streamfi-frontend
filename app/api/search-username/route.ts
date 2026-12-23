@@ -80,6 +80,7 @@ export async function GET(req: NextRequest) {
       FROM users
       WHERE
         username IS NOT NULL
+        AND deleted_at IS NULL
         AND (
           -- Exact/prefix/substring match
           username ILIKE ${query + "%"}
@@ -89,9 +90,6 @@ export async function GET(req: NextRequest) {
         )
       ORDER BY relevance_score DESC, similarity(username, ${query}) DESC
       LIMIT ${limit * 2}  -- Fetch more, then rank/filter
-      WHERE username ILIKE ${"%" + query + "%"}
-        AND deleted_at IS NULL
-      LIMIT 8
     `;
 
     // Rank results using comprehensive algorithm
@@ -106,17 +104,22 @@ export async function GET(req: NextRequest) {
       }))
     );
 
-    const results = ranked.slice(0, limit).map(r => {
+    const results = ranked.slice(0, limit).flatMap(r => {
       const orig = rows.find(row => row.id === r.item.id);
-      return {
-        id: orig.id,
-        username: orig.username,
-        avatar: orig.avatar,
-        follower_count: orig.follower_count,
-        is_live: orig.is_live,
-        current_viewers: orig.current_viewers,
-        relevance_score: r.score,
-      };
+      if (!orig) {
+        return [];
+      }
+      return [
+        {
+          id: orig.id,
+          username: orig.username,
+          avatar: orig.avatar,
+          follower_count: orig.follower_count,
+          is_live: orig.is_live,
+          current_viewers: orig.current_viewers,
+          relevance_score: r.score,
+        },
+      ];
     });
 
     const queryDuration = Date.now() - startTime;

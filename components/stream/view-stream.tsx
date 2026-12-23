@@ -312,7 +312,7 @@ const ViewStream = ({
   const { typingLabel, onInputChange, onMessageSent } = useTypingIndicator({
     playbackId: userData?.playbackId,
     wallet: address,
-    enabled: !!address && isLive && !shedTypingIndicators,
+    enabled: !!address && !!isLive && !shedTypingIndicators,
   });
 
   // Stable refs so the native keydown listener always reads current values

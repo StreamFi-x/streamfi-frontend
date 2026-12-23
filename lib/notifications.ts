@@ -3,13 +3,13 @@ import type { Tx } from "@/lib/postgres-transaction";
 import type { RenderedNotification } from "@/lib/notifications/template-engine";
 import {
   createNotificationRecord,
-  type NotificationType,
+  type NotificationType as TemplateNotificationType,
   type TemplateParams,
 } from "@/lib/notifications/template-engine";
 import type { SupportedLocale } from "@/lib/i18n/translator";
 import {
   buildNotification,
-  type NotificationType,
+  type NotificationType as StoredNotificationType,
 } from "@/lib/db/jsonb-contracts";
 
 export type NotificationType = "follow" | "live" | "security";
@@ -42,7 +42,9 @@ export async function writeNotification(
   executor: Tx = { sql },
   options?: WriteNotificationOptions
 ): Promise<void> {
-  const notification = buildNotification(type, title, text);
+  const storedType: StoredNotificationType =
+    type === "security" ? "live" : type;
+  const notification = buildNotification(storedType, title, text);
 
   if (options?.idempotencyKey) {
     const result = await executor.sql`
@@ -85,7 +87,7 @@ export async function writeNotification(
  */
 export async function writeTemplatedNotification(
   recipientId: string,
-  type: NotificationType,
+  type: TemplateNotificationType,
   params: TemplateParams,
   executor: Tx = { sql },
   locale: SupportedLocale = "en",
@@ -128,8 +130,4 @@ export async function writeTemplatedNotification(
   }
 }
 
-export type {
-  NotificationType,
-  TemplateParams,
-  RenderedNotification,
-} from "@/lib/notifications/template-engine";
+export type { TemplateParams, RenderedNotification } from "@/lib/notifications/template-engine";

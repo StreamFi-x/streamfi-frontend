@@ -68,17 +68,14 @@ interface WalletTrustlineResponse {
 export async function POST(req: NextRequest): Promise<NextResponse> {
   // Verify session
   const session = await verifySession(req);
-  if (!session) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session.ok) {
+    return session.response;
   }
 
   // Validate request body
   const validation = await validateBody(req, walletTrustlineSchema);
-  if (!validation.success) {
-    return NextResponse.json(
-      { error: "Invalid request body", details: validation.error },
-      { status: 400 }
-    );
+  if (validation instanceof NextResponse) {
+    return validation;
   }
 
   const { publicKey, assetCode, assetIssuer, network, memo } = validation.data;
