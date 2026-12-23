@@ -172,6 +172,34 @@ describe("routes-f notification-read-receipt", () => {
       expect(sqlMock).not.toHaveBeenCalled();
     });
 
+    it("returns 400 for malformed JSON", async () => {
+      mockSession();
+
+      const res = await POST(
+        new NextRequest(
+          "http://localhost/api/routes-f/notification-read-receipt",
+          {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: "{not-json",
+          }
+        )
+      );
+
+      expect(res.status).toBe(400);
+      expect(sqlMock).not.toHaveBeenCalled();
+    });
+
+    it("returns 400 when more than 100 notification IDs are supplied", async () => {
+      mockSession();
+      const tooManyIds = Array.from({ length: 101 }, () => NOTIFICATION_ID);
+
+      const res = await POST(makePost({ notification_ids: tooManyIds }));
+
+      expect(res.status).toBe(400);
+      expect(sqlMock).not.toHaveBeenCalled();
+    });
+
     it("marks specific notifications as read and returns counts", async () => {
       mockSession();
       sqlMock
@@ -209,6 +237,27 @@ describe("routes-f notification-read-receipt", () => {
 
       expect(res.status).toBe(200);
       expect(body).toEqual({ updated_count: 2, unread_count: 0 });
+    });
+
+    it("scopes updates to the authenticated user and is idempotent", async () => {
+      mockSession();
+      sqlMock
+        .mockResolvedValueOnce({ rows: [], rowCount: 0 })
+        .mockResolvedValueOnce({ rows: [{ unread_count: 3 }] });
+
+      const res = await POST(
+        makePost({ notification_ids: [NOTIFICATION_ID] })
+      );
+      const body = await res.json();
+
+      expect(res.status).toBe(200);
+      expect(body).toEqual({ updated_count: 0, unread_count: 3 });
+
+      const updateCall = sqlMock.mock.calls[0];
+      const query = (updateCall[0] as TemplateStringsArray).join(" ");
+      expect(query).toContain("user_id =");
+      expect(updateCall).toContain(USER_ID);
+      expect(updateCall).toContainEqual([NOTIFICATION_ID]);
     });
 
     it("returns 500 when the database throws", async () => {
