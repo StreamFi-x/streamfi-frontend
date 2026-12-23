@@ -145,7 +145,6 @@ export async function DELETE(
         );
       }
     }
-    }
 
     await sql`DELETE FROM stream_recordings WHERE id = ${id}`;
 
