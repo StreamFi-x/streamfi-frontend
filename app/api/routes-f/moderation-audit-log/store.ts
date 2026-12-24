@@ -73,3 +73,28 @@ export function __resetAuditLogStore(): void {
   auditLog.length = 0;
   seq = 0;
 }
+
+export interface ListAllAuditEntriesOptions {
+  creator_id: string;
+  from?: string;
+  to?: string;
+}
+
+/**
+ * Returns every audit entry for a channel within an optional [from, to]
+ * created_at range (inclusive), unpaginated. Used by routes that need to
+ * aggregate across the full log (e.g. moderation-mod-performance-report-export)
+ * rather than page through it.
+ */
+export function listAllAuditEntries(
+  options: ListAllAuditEntriesOptions
+): ModerationAuditEntry[] {
+  const { creator_id, from, to } = options;
+
+  return auditLog
+    .filter(e => e.creator_id === creator_id)
+    .filter(e => (from ? e.created_at >= from : true))
+    .filter(e => (to ? e.created_at <= to : true))
+    .sort((a, b) => a.seq - b.seq)
+    .map(({ seq: _seq, ...publicEntry }) => publicEntry);
+}
